@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="ta" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TamilAI Ultra Studio+ | Zero-CDN All-in-One AI</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% PURE CSS - ZERO CDN)
+       ========================================================================= */
+    :root {
+      --bg-app: #0b0d12;
+      --bg-sidebar: #11141c;
+      --bg-surface: #161a24;
+      --bg-surface-2: #1e2433;
+      --bg-surface-hover: #252c3f;
+      --bg-input: #141822;
+      --border: #262e42;
+      --border-strong: #37435f;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(99, 102, 241, 0.42);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --pink: #ec4899;
+      --pink-soft: rgba(236, 72, 153, 0.15);
+      --violet: #8b5cf6;
+      --violet-soft: rgba(139, 92, 246, 0.15);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f8fafc;
+      --bg-sidebar: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f1f5f9;
+      --bg-surface-hover: #e2e8f0;
+      --bg-input: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --accent-soft: rgba(79, 70, 229, 0.1);
+      --accent-border: rgba(79, 70, 229, 0.35);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* =========================================================================
+       2. APP SHELL & RESPONSIVE LAYOUT
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      background: var(--bg-app);
+    }
+
+    /* Sidebar */
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .sidebar {
+      width: 288px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      z-index: 50;
+      transition: transform 0.25s ease;
+    }
+
+    @media (max-width: 899px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 85vw;
+        max-width: 310px;
+        transform: translateX(-105%);
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6366f1, #8b5cf6, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-title-wrap { min-width: 0; }
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .badge-studio {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      letter-spacing: 0.4px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-new-chat {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.28);
+      transition: background 0.15s ease;
+    }
+    .btn-new-chat:hover { background: var(--accent-hover); }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .section-action {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .section-action:hover { background: var(--accent-soft); }
+
+    .persona-list, .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .persona-item {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .persona-item:hover { background: var(--bg-surface-2); }
+    .persona-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .persona-icon { font-size: 18px; flex-shrink: 0; }
+    .persona-meta { flex: 1; min-width: 0; }
+    .persona-name {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .persona-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 6px;
+    }
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 32px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+    }
+
+    .thread-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      min-height: 40px;
+    }
+    .thread-item:hover { background: var(--bg-surface-2); }
+    .thread-item.active {
+      background: var(--bg-surface-2);
+      border-color: var(--border-strong);
+    }
+    .thread-title {
+      flex: 1;
+      font-size: 12.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .thread-actions {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .mini-icon-btn:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .footer-tool-btn {
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .footer-tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE & HEADER
+       ========================================================================= */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+      position: relative;
+    }
+
+    .top-header {
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { color: var(--text-primary); border-color: var(--border-strong); }
+
+    .mobile-only { display: inline-flex; }
+    @media (min-width: 900px) { .mobile-only { display: none; } }
+
+    .header-persona {
+      min-width: 0;
+    }
+    .header-persona-name {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-persona-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn {
+      min-height: 38px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: var(--accent); }
+    .pill-btn.voice-pill {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    @media (max-width: 520px) {
+      .hide-xs { display: none; }
+    }
+
+    /* =========================================================================
+       4. CHAT FEED & WELCOME SCREEN
+       ========================================================================= */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 24px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-container {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .welcome-card {
+      max-width: 720px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 24px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+    }
+    .welcome-emoji { font-size: 42px; margin-bottom: 10px; }
+    .welcome-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .welcome-desc { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 18px; }
+
+    .quick-chips {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      text-align: left;
+    }
+    .quick-chip {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      transition: all 0.15s ease;
+    }
+    .quick-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* Messages */
+    .msg-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .msg-row.user { justify-content: flex-end; }
+
+    .msg-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .msg-bubble {
+      max-width: 88%;
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      word-break: break-word;
+    }
+    .msg-row.user .msg-bubble {
+      background: var(--accent);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.model .msg-bubble {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .msg-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .msg-att-img {
+      max-width: 180px;
+      max-height: 140px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.25);
+      cursor: pointer;
+      object-fit: cover;
+    }
+    .msg-att-file {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.22);
+    }
+
+    /* Thinking Accordion */
+    .think-box {
+      margin-bottom: 12px;
+      border-radius: 10px;
+      background: var(--violet-soft);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      overflow: hidden;
+    }
+    .think-box summary {
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--violet);
+      cursor: pointer;
+      user-select: none;
+    }
+    .think-content {
+      padding: 0 12px 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      border-top: 1px solid rgba(139, 92, 246, 0.2);
+      padding-top: 8px;
+    }
+
+    /* Generated Image */
+    .gen-image-wrap {
+      margin: 6px 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gen-image {
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      object-fit: contain;
+      background: #000;
+    }
+
+    /* Markdown Typography */
+    .md-body { font-size: 14.5px; line-height: 1.68; }
+    .md-body h1, .md-body h2, .md-body h3 { margin: 14px 0 8px; font-weight: 700; line-height: 1.3; }
+    .md-body h1 { font-size: 1.3em; }
+    .md-body h2 { font-size: 1.15em; }
+    .md-body h3 { font-size: 1.05em; }
+    .md-body p { margin-bottom: 10px; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body ul, .md-body ol { margin: 8px 0 10px 20px; }
+    .md-body li { margin-bottom: 4px; }
+    .md-body blockquote {
+      border-left: 3px solid var(--accent);
+      padding: 6px 12px;
+      margin: 10px 0;
+      background: var(--bg-surface-2);
+      border-radius: 0 8px 8px 0;
+      color: var(--text-secondary);
+    }
+    .md-body hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+    .md-body code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+    }
+    .md-body .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .md-body th, .md-body td {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+    .md-body th {
+      background: var(--bg-surface-2);
+      font-weight: 700;
+    }
+
+    /* Code Block */
+    .code-block {
+      margin: 10px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0d1117;
+      color: #e6edf3;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      font-size: 11px;
+      color: #8b949e;
+    }
+    .code-actions { display: flex; gap: 6px; }
+    .code-btn {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+    }
+    .code-btn:hover { background: #30363d; color: #fff; }
+    .code-btn.canvas-open { background: rgba(16, 185, 129, 0.2); color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
+    .code-block pre {
+      padding: 12px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    /* Message Action Bar */
+    .msg-toolbar {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .tool-chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface-2);
+      border: 1px solid transparent;
+    }
+    .tool-chip:hover { color: var(--text-primary); border-color: var(--border-strong); }
+    .tool-chip.csv { color: var(--amber); background: var(--amber-soft); }
+    .tool-chip.canvas { color: var(--emerald); background: var(--emerald-soft); }
+
+    /* Loading Dots */
+    .typing-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 6px 2px;
+    }
+    .typing-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounceDot 1.2s infinite ease-in-out;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================================================
+       5. COMPOSER & FEATURE TOGGLES
+       ========================================================================= */
+    .composer-wrap {
+      padding: 8px 12px calc(10px + var(--safe-bottom));
+      background: var(--bg-sidebar);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .composer-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+    }
+
+    .toggles-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-pill {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .toggle-pill.active-amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .toggle-pill.active-violet { background: var(--violet-soft); border-color: var(--violet); color: var(--violet); }
+    .toggle-pill.active-pink { background: var(--pink-soft); border-color: var(--pink); color: var(--pink); }
+    .toggle-pill.active-emerald { background: var(--emerald-soft); border-color: var(--emerald); color: var(--emerald); }
+
+    .lang-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .pending-files {
+      display: none;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pending-files.has-items { display: flex; }
+
+    .att-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .att-chip img { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; }
+
+    /* Slash Commands Menu */
+    .slash-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-width: 380px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      z-index: 30;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .slash-menu.open { display: flex; }
+    .slash-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .slash-item:hover { background: var(--accent-soft); }
+    .slash-cmd { font-weight: 700; color: var(--accent); }
+    .slash-desc { font-size: 11px; color: var(--text-muted); }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+    }
+    .composer-box:focus-within { border-color: var(--accent); }
+
+    .composer-box textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      padding: 8px 6px;
+      font-size: 14.5px;
+      max-height: 140px;
+      min-height: 40px;
+      line-height: 1.45;
+    }
+
+    .comp-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+    .comp-btn:hover { background: var(--bg-surface-2); color: var(--text-primary); }
+    .comp-btn.enhance { color: var(--amber); }
+    .comp-btn.mic-active { background: var(--danger-soft); color: var(--danger); }
+    .comp-btn.send {
+      background: var(--accent);
+      color: #fff;
+    }
+    .comp-btn.send:hover { background: var(--accent-hover); }
+    .comp-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .composer-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    /* =========================================================================
+       6. INTERACTIVE LIVE CANVAS PANEL (HIDDEN BY DEFAULT)
+       ========================================================================= */
+    .canvas-panel {
+      display: none;
+      flex-direction: column;
+      width: 46%;
+      max-width: 680px;
+      border-left: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      height: 100%;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      z-index: 45;
+    }
+    .canvas-panel.open { display: flex; }
+
+    @media (max-width: 960px) {
+      .canvas-panel {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        max-width: 100%;
+        border-left: none;
+      }
+    }
+
+    .canvas-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .canvas-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-surface-2);
+      padding: 3px;
+      border-radius: 10px;
+    }
+    .canvas-tab {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .canvas-tab.active { background: var(--accent); color: #fff; }
+
+    .canvas-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+    }
+    .canvas-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      display: block;
+    }
+    .canvas-editor {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 14px;
+      border: none;
+      outline: none;
+      resize: none;
+      background: #0d1117;
+      color: #e6edf3;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================================
+       7. MODALS & OVERLAYS (STRICTLY HIDDEN BY DEFAULT)
+       ========================================================================= */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-card.wide { max-width: 680px; }
+
+    .modal-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); }
+
+    .btn-primary {
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .btn-secondary:hover { border-color: var(--border-strong); }
+
+    .btn-danger {
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* Templates Grid */
+    .tpl-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tpl-tab {
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+    }
+    .tpl-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .tpl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+    .tpl-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      text-align: left;
+      transition: border-color 0.15s ease;
+    }
+    .tpl-card:hover { border-color: var(--accent); }
+    .tpl-card-title { font-size: 13.5px; font-weight: 700; margin-bottom: 4px; }
+    .tpl-card-desc { font-size: 12px; color: var(--text-muted); }
+
+    /* List Cards (KB / Memory / Custom Bots) */
+    .item-card {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-card-text { font-size: 13px; flex: 1; word-break: break-word; }
+
+    /* Live Voice Overlay */
+    .voice-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: radial-gradient(circle at center, #1a1f36 0%, #090b10 100%);
+      color: #fff;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(24px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
+    }
+    .voice-overlay.open { display: flex; }
+
+    .voice-orb-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+      max-width: 480px;
+    }
+    .voice-orb {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #818cf8, #6366f1 45%, #10b981 100%);
+      box-shadow: 0 0 50px rgba(99, 102, 241, 0.65), 0 0 90px rgba(16, 185, 129, 0.35);
+      animation: orbPulse 2.4s infinite ease-in-out;
+    }
+    .voice-orb.listening {
+      animation: orbListen 0.9s infinite ease-in-out;
+      box-shadow: 0 0 65px rgba(236, 72, 153, 0.8), 0 0 110px rgba(99, 102, 241, 0.5);
+    }
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    @keyframes orbListen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+    .voice-status { font-size: 18px; font-weight: 700; }
+    .voice-transcript {
+      font-size: 14px;
+      color: #cbd5e1;
+      min-height: 60px;
+      max-height: 180px;
+      overflow-y: auto;
+      line-height: 1.6;
+    }
+
+    /* Lightbox */
+    .lightbox-img {
+      max-width: 92vw;
+      max-height: 82dvh;
+      border-radius: 14px;
+      object-fit: contain;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(80px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================================
+       8. CLEAN A4 PRINT STYLES
+       ========================================================================= */
+    #printArea { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 16mm;
+        background: #fff !important;
+        color: #000 !important;
+        font-family: "Noto Sans Tamil", Arial, sans-serif;
+        font-size: 11pt;
+        line-height: 1.6;
+      }
+      #printArea table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+      #printArea th, #printArea td { border: 1px solid #000; padding: 6px; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
+
+    <!-- =================================================================== -->
+    <!-- SIDEBAR                                                             -->
+    <!-- =================================================================== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-row">
+          <div class="brand-logo">AI</div>
+          <div class="brand-title-wrap">
+            <div class="brand-title">TamilAI Ultra <span class="badge-studio">STUDIO+</span></div>
+            <div class="brand-sub">Zero-CDN Flagship AI</div>
+          </div>
+        </div>
+        <button class="icon-btn mobile-only" onclick="toggleSidebar(false)" aria-label="மூடு">✕</button>
+      </div>
+
+      <div class="sidebar-body">
+        <button class="btn-new-chat" onclick="createNewThread()">
+          <span>＋</span> புதிய உரையாடல் (New Chat)
+        </button>
+
+        <!-- Personas / Modes -->
+        <div>
+          <div class="section-label">
+            <span>AI பிரிவுகள் & Bots</span>
+            <button class="section-action" onclick="openBotModal()">+ புதிய Bot</button>
+          </div>
+          <div id="personaList" class="persona-list"></div>
+        </div>
+
+        <!-- Thread History -->
+        <div>
+          <div class="section-label">
+            <span>உரையாடல் வரலாறு</span>
+          </div>
+          <div class="search-box">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35-4.35"></path>
+            </svg>
+            <input id="threadSearch" type="text" placeholder="தேடு (Ctrl/Cmd+K)..." oninput="renderThreads()" />
+          </div>
+          <div id="threadList" class="thread-list"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="footer-tool-btn" onclick="openKbModal()">📚 அறிவுத் தளம்</button>
+        <button class="footer-tool-btn" onclick="openMemoryModal()">🧠 நினைவகம்</button>
+        <button class="footer-tool-btn" onclick="toggleTheme()" id="themeBtn">☀️ ஒளி பயன்முறை</button>
+        <button class="footer-tool-btn" onclick="openSettingsModal()">⚙️ அமைப்புகள்</button>
+      </div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- MAIN WORKSPACE                                                      -->
+    <!-- =================================================================== -->
+    <main class="main-area">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="icon-btn mobile-only" onclick="toggleSidebar(true)" aria-label="பட்டியல்">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <div class="header-persona">
+            <div id="activePersonaTitle" class="header-persona-name">💼 அலுவலகப் பணிகள்</div>
+            <div id="activePersonaSub" class="header-persona-sub">கடிதங்கள், அறிக்கைகள் & சுருக்கங்கள்</div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <button class="pill-btn" onclick="openTemplatesModal()" title="மாதிரிகள்">
+            <span>📑</span><span class="hide-xs">மாதிரிகள்</span>
+          </button>
+          <button class="pill-btn voice-pill" onclick="openLiveVoice()" title="நேரடி குரல் உரையாடல்">
+            <span>🎙️</span><span class="hide-xs">நேரடி குரல்</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Chat Feed -->
+      <div id="chatFeed" class="chat-feed"></div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <div class="composer-inner">
+          <!-- Feature Toggles -->
+          <div class="toggles-bar">
+            <div class="toggles-group">
+              <button id="proModeBtn" class="toggle-pill" onclick="toggleProMode()">⚡ வேகம்</button>
+              <button id="deepThinkBtn" class="toggle-pill" onclick="toggleDeepThink()">🧠 ஆழமான சிந்தனை</button>
+              <button id="imageGenBtn" class="toggle-pill" onclick="toggleImageGen()">🎨 படம் உருவாக்கு</button>
+              <button id="useKbBtn" class="toggle-pill" onclick="toggleUseKb()">📚 அறிவுத் தளம்</button>
+            </div>
+            <select id="outputLangSelect" class="lang-select" onchange="changeOutputLang(this.value)">
+              <option value="auto">🌐 Auto</option>
+              <option value="tamil">தமிழ்</option>
+              <option value="english">English</option>
+              <option value="sinhala">සිංහල</option>
+            </select>
+          </div>
+
+          <!-- Pending Attachments -->
+          <div id="pendingFiles" class="pending-files"></div>
+
+          <!-- Slash Commands Menu -->
+          <div id="slashMenu" class="slash-menu"></div>
+
+          <!-- Input Box -->
+          <div class="composer-box">
+            <input type="file" id="fileInput" hidden multiple accept="image/*,.txt,.md,.csv,.json,.html,.js,.py,.css" onchange="handleFileUpload(this.files)" />
+            <button class="comp-btn" onclick="document.getElementById('fileInput').click()" title="படம் / கோப்பு இணை">
+              <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>
+              </svg>
+            </button>
+
+            <textarea id="promptInput" rows="1" placeholder="கேள்வி கேளுங்கள் அல்லது '/' தட்டச்சு செய்க..." oninput="onPromptInput(this)" onkeydown="onPromptKeydown(event)"></textarea>
+
+            <button id="enhanceBtn" class="comp-btn enhance" onclick="enhancePrompt()" title="மந்திர மேம்படுத்தி (Magic Enhancer)">✨</button>
+            <button id="micBtn" class="comp-btn" onclick="toggleDictation()" title="குரல் உள்ளீடு">
+              <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+              </svg>
+            </button>
+            <button id="sendBtn" class="comp-btn send" onclick="sendMessage()" title="அனுப்பு">
+              <svg width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="composer-stats">
+            <span id="composerStats">0 சொற்கள் • 0 எழுத்துகள்</span>
+            <span class="hide-xs">Ctrl/Cmd+K தேடு • Enter அனுப்பு</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- INTERACTIVE LIVE CANVAS PANEL                                       -->
+    <!-- =================================================================== -->
+    <section id="canvasPanel" class="canvas-panel">
+      <div class="canvas-header">
+        <div class="canvas-tabs">
+          <button id="tabPreview" class="canvas-tab active" onclick="switchCanvasTab('preview')">Live Preview</button>
+          <button id="tabCode" class="canvas-tab" onclick="switchCanvasTab('code')">Code Editor</button>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="mini-icon-btn" onclick="copyCanvas()" title="நகலெடு">📋</button>
+          <button class="mini-icon-btn" onclick="downloadCanvas()" title="பதிவிறக்கு (.html)">⬇️</button>
+          <button class="mini-icon-btn" onclick="printCanvas()" title="அச்சிடு">🖨️</button>
+          <button class="mini-icon-btn" onclick="closeCanvas()" title="மூடு">✕</button>
+        </div>
+      </div>
+      <div class="canvas-body">
+        <iframe id="canvasIframe" class="canvas-iframe" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+        <textarea id="canvasEditor" class="canvas-editor" oninput="onCanvasEdit(this.value)"></textarea>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (ALL HIDDEN BY DEFAULT VIA PURE CSS)                           -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. Smart Templates Modal -->
+  <div id="templatesModal" class="modal-overlay" onclick="if(event.target===this) closeModal('templatesModal')">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">📑 மாதிரித் தொகுப்பு (Smart Templates)</div>
+          <div class="modal-sub">ஒரு மாதிரியைத் தேர்ந்தெடுத்தால் உடனே உள்ளீட்டுப் பெட்டியில் நிரப்பப்படும்</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('templatesModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="tplTabs" class="tpl-tabs"></div>
+        <div id="tplGrid" class="tpl-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Custom Bot (Gem) Builder Modal -->
+  <div id="botModal" class="modal-overlay" onclick="if(event.target===this) closeModal('botModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="botModalTitle">🤖 புதிய Custom Bot உருவாக்கு</div>
+          <div class="modal-sub">உங்களுக்கென தனிப்பட்ட AI உதவியாளரை வடிவமைக்கவும்</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('botModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editBotId" />
+        <div style="display:grid; grid-template-columns:80px 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Emoji</label>
+            <input id="botEmoji" class="form-control" value="🤖" maxlength="4" style="text-align:center; font-size:20px;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bot பெயர்</label>
+            <input id="botName" class="form-control" placeholder="உதா: தமிழ் சட்ட ஆலோசகர்" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">சிறு விளக்கம்</label>
+          <input id="botDesc" class="form-control" placeholder="இந்த Bot என்ன வேலை செய்யும்?" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">அறிவுறுத்தல் (System Prompt)</label>
+          <textarea id="botPrompt" class="form-control" rows="4" placeholder="நீ ஒரு அனுபவமிக்க..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="deleteBotBtn" class="btn-danger" style="display:none; margin-right:auto;" onclick="deleteCustomBot()">நீக்கு</button>
+        <button class="btn-secondary" onclick="closeModal('botModal')">ரத்து</button>
+        <button class="btn-primary" onclick="saveCustomBot()">சேமி</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Knowledge Base Modal -->
+  <div id="kbModal" class="modal-overlay" onclick="if(event.target===this) closeModal('kbModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">📚 அறிவுத் தளம் (Knowledge Base)</div>
+          <div class="modal-sub">இங்கு சேர்க்கும் தகவல்களை AI தனது பதில்களில் பயன்படுத்தும்</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('kbModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <input id="kbTitle" class="form-control" placeholder="தலைப்பு (உதா: அலுவலக விதிகள்)" />
+          <textarea id="kbContent" class="form-control" rows="3" placeholder="தகவலை இங்கே ஒட்டவும் அல்லது தட்டச்சு செய்க..."></textarea>
+          <button class="btn-primary" onclick="addKbItem()">+ அறிவுத் தளத்தில் சேர்</button>
+        </div>
+        <div id="kbList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Memory Modal -->
+  <div id="memoryModal" class="modal-overlay" onclick="if(event.target===this) closeModal('memoryModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">🧠 நினைவகம் (AI Memory)</div>
+          <div class="modal-sub">உங்களைப் பற்றிய முக்கிய விவரங்களை AI எப்போதும் நினைவில் கொள்ளும்</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('memoryModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; gap:8px;">
+          <input id="memoryInput" class="form-control" placeholder="உதா: நான் இலங்கையைச் சேர்ந்த அரசு ஊழியர்..." />
+          <button class="btn-primary" onclick="addMemoryItem()">சேர்</button>
+        </div>
+        <div id="memoryList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Settings Modal -->
+  <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">⚙️ அமைப்புகள் (Ultra+ Settings)</div>
+          <div class="modal-sub">API Key, Core Prompts, Theme & JSON Backup</div>
+        </div>
+        <button class="icon-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Gemini API Key (விருப்பத்திற்குரியது — வெறுமையாக விட்டால் இயல்புநிலை இயங்கும்)</label>
+          <input type="password" id="apiKeyInput" class="form-control" placeholder="AIzaSy..." />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">படைப்பாற்றல் (Temperature): <strong id="tempVal">0.7</strong></label>
+          <input type="range" id="tempSlider" min="0" max="1.4" step="0.1" value="0.7" oninput="document.getElementById('tempVal').textContent=this.value" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">4 முக்கிய பிரிவுகளின் அறிவுறுத்தல்கள் (Core System Prompts)</label>
+          <select id="coreModeSelect" class="form-control" onchange="loadCorePrompt()">
+            <option value="office">💼 அலுவலகப் பணிகள்</option>
+            <option value="content">🎬 உள்ளடக்க உருவாக்கம்</option>
+            <option value="language">🌐 மொழி & மொழிபெயர்ப்பு</option>
+            <option value="coding">💻 கோடிங் உதவி</option>
+          </select>
+          <textarea id="corePromptBox" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Workspace தரவு காப்புப்பிரதி (JSON Backup)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="exportWorkspace()">⬇️ Export JSON</button>
+            <label class="btn-secondary" style="display:inline-flex; align-items:center; cursor:pointer;">
+              ⬆️ Import JSON
+              <input type="file" accept=".json" hidden onchange="importWorkspace(this.files[0])" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('settingsModal')">மூடு</button>
+        <button class="btn-primary" onclick="saveSettings()">சேமி</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Image Lightbox -->
+  <div id="lightboxModal" class="modal-overlay" onclick="closeModal('lightboxModal')">
+    <img id="lightboxImg" class="lightbox-img" alt="Preview" />
+  </div>
+
+  <!-- 7. Live Voice Mode Overlay -->
+  <div id="voiceOverlay" class="voice-overlay">
+    <div style="width:100%; max-width:520px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-weight:700; font-size:15px;">🎙️ TamilAI Live Voice</span>
+      <button class="icon-btn" style="background:rgba(255,255,255,0.12); color:#fff; border:none;" onclick="closeLiveVoice()">✕</button>
+    </div>
+    <div class="voice-orb-wrap">
+      <div id="voiceOrb" class="voice-orb"></div>
+      <div id="voiceStatus" class="voice-status">பேசத் தயாராக உள்ளது</div>
+      <div id="voiceTranscript" class="voice-transcript">கீழே உள்ள பொத்தானை அழுத்தி தமிழ் அல்லது ஆங்கிலத்தில் பேசுங்கள்...</div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <button id="voiceTalkBtn" class="btn-primary" style="padding:12px 26px; border-radius:99px; font-size:15px;" onclick="toggleLiveVoiceTurn()">🎤 பேசத் தொடங்கு</button>
+      <button class="btn-secondary" style="background:rgba(255,255,255,0.12); color:#fff; border:none; border-radius:99px;" onclick="closeLiveVoice()">முடி</button>
+    </div>
+  </div>
+
+  <!-- Toast & Print Container -->
+  <div id="toast" class="toast"></div>
+  <div id="printArea"></div>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN MODES, SLASH COMMANDS & SMART TEMPLATES
+    // =========================================================================
+    const BUILTIN_PERSONAS = [
+      {
+        id: 'office', emoji: '💼', name: 'அலுவலகப் பணிகள்', desc: 'கடிதங்கள், அறிக்கைகள் & சுருக்கங்கள்',
+        systemPrompt: 'நீ ஒரு அனுபவமிக்க தமிழ் அலுவலக நிர்வாக உதவியாளர். அதிகாரப்பூர்வ கடிதங்கள், மாதாந்த அறிக்கைகள், சுற்றறிக்கைகள், கூட்ட நிமிடங்கள் மற்றும் சுருக்கங்களை முறையான, தெளிவான தமிழில் வடிவமைத்துத் தா.',
+        chips: ['அதிகாரப்பூர்வ விடுமுறை விண்ணப்பக் கடிதம் எழுது', 'மாதாந்த அலுவலக அறிக்கையை அட்டவணையுடன் தயாரி', 'கூட்ட நிமிடங்கள் (Meeting Minutes) வடிவம் தா']
+      },
+      {
+        id: 'content', emoji: '🎬', name: 'உள்ளடக்க உருவாக்கம்', desc: 'Reels ஸ்கிரிப்ட், Captions & போஸ்டர்கள்',
+        systemPrompt: 'நீ ஒரு சிறந்த தமிழ் சமூக வலைத்தள உள்ளடக்க உருவாக்குநர். Facebook Reels, YouTube Shorts ஸ்கிரிப்ட்கள், கவர்ச்சிகரமான Hooks, Captions மற்றும் விழிப்புணர்வு வாசகங்களை உருவாக்கித் தா.',
+        chips: ['60 வினாடி Facebook Reel ஸ்கிரிப்ட் எழுது', 'விழிப்புணர்வு போஸ்டருக்கு 5 தாக்கமான வாசகங்கள் தா', 'YouTube வீடியோவுக்கு SEO தலைப்புகள் & Hashtags தா']
+      },
+      {
+        id: 'language', emoji: '🌐', name: 'மொழி & மொழிபெயர்ப்பு', desc: 'தமிழ், English & சிங்களம் பயிற்சி',
+        systemPrompt: 'நீ ஒரு மும்மொழி (தமிழ், ஆங்கிலம், சிங்களம்) மொழிபெயர்ப்பாளர் மற்றும் ஆசிரியர். துல்லியமான மொழிபெயர்ப்பு, இலக்கணத் திருத்தம் மற்றும் எளிய உச்சரிப்பு வழிகாட்டலை வழங்கு.',
+        chips: ['அலுவலகத்தில் பயன்படும் 10 தமிழ்-ஆங்கில-சிங்கள வாக்கியங்கள் தா', 'எனது தமிழ் குறிப்பை முறையான ஆங்கில மின்னஞ்சலாக மாற்று', 'சிங்களம் கற்க அன்றாட உரையாடல் பயிற்சி தா']
+      },
+      {
+        id: 'coding', emoji: '💻', name: 'கோடிங் உதவி', desc: 'HTML/CSS/JS/Python & பிழை திருத்தம்',
+        systemPrompt: 'நீ ஒரு Senior Software Engineer. சுத்தமான, பிழையற்ற HTML/CSS/JS மற்றும் Python கோடுகளை எழுதித் தா. Web App கேட்டால் ஒரே HTML கோப்பில் (```html block) Live Preview பார்க்கும் வகையில் உருவாக்கித் தா.',
+        chips: ['ஒரு அழகான தமிழ் செலவுக் கணக்கு HTML Web App உருவாக்கு', 'எளிய Quiz விளையாட்டு HTML கோட் தா', 'Python-இல் CSV தரவு படிக்கும் ஸ்கிரிப்ட் எழுது']
+      }
+    ];
+
+    const SLASH_COMMANDS = [
+      { cmd: '/கடிதம்', desc: 'அதிகாரப்பூர்வ தமிழ் கடிதம்', template: 'முறையான தமிழ் அதிகாரப்பூர்வ கடிதம் எழுதித் தாருங்கள். விவரம்: ' },
+      { cmd: '/சுருக்கு', desc: 'முக்கியப் புள்ளிகளாகச் சுருக்கு', template: 'கீழே உள்ள தகவலை முக்கியப் புள்ளிகளாகத் தமிழில் சுருக்கித் தாருங்கள்:\n' },
+      { cmd: '/மொழிபெயர்', desc: 'தமிழ் / English / சிங்களம்', template: 'பின்வரும் உரையைத் தமிழ், ஆங்கிலம் மற்றும் சிங்களத்தில் மொழிபெயர்க்கவும்:\n' },
+      { cmd: '/கோட்', desc: 'Live Canvas HTML Web App', template: 'பின்வரும் தேவைக்கு நவீன Single-File HTML/CSS/JS Web App உருவாக்கித் தாருங்கள்: ' },
+      { cmd: '/படம்', desc: 'AI படம் உருவாக்கும் பயன்முறை', template: '', action: 'imageGen' }
+    ];
+
+    const SMART_TEMPLATES = {
+      office: [
+        { title: 'அதிகாரப்பூர்வ கடிதம்', desc: 'அரசு / அலுவலக கோரிக்கைக் கடிதம்', prompt: 'பின்வரும் விவரங்களுக்கு முறையான தமிழ் அதிகாரப்பூர்வ கடிதம் (அனுப்புநர், பெறுநர், பொருள், சுருக்கம்) தயாரிக்கவும்:\n- பொருள்: [தலைப்பு]\n- அனுப்புநர்: [பெயர்]\n- பெறுநர்: [அதிகாரி]\n- விவரம்: [விவரம்]' },
+        { title: 'மாதாந்த அறிக்கை + அட்டவணை', desc: 'A4 அச்சுக்கு ஏற்ற Executive Report', prompt: 'பின்வரும் விவரங்களைக் கொண்டு மாதாந்த அலுவலக அறிக்கை மற்றும் சுருக்க அட்டவணையை (Markdown Table) உருவாக்கவும்:\n- மாதம்: [மாதம்]\n- சாதனைகள்: [விவரம்]\n- திட்டங்கள்: [விவரம்]' },
+        { title: 'கூட்ட நிமிடங்கள் (Minutes)', desc: 'தீர்மானங்கள் & பொறுப்பாளர்கள்', prompt: 'கீழே உள்ள கூட்டக் குறிப்புகளை முறையான Meeting Minutes மற்றும் Action Items அட்டவணையாகத் தாருங்கள்:\n- திகதி: [திகதி]\n- குறிப்புகள்: [குறிப்புகள்]' },
+        { title: 'சுற்றறிக்கை / அறிவிப்பு', desc: 'அலுவலக அல்லது பொது அறிவிப்பு', prompt: 'பின்வரும் விடயத்திற்கு தெளிவான தமிழ் சுற்றறிக்கை (Circular) எழுதித் தாருங்கள்:\n- தலைப்பு: [தலைப்பு]\n- நடைமுறைத் திகதி: [திகதி]' }
+      ],
+      content: [
+        { title: '60s Reel / Short ஸ்கிரிப்ட்', desc: 'Hook + காட்சிகள் + Voiceover + CTA', prompt: '60 வினாடிகள் ஓடக்கூடிய Facebook Reel ஸ்கிரிப்ட் எழுதித் தாருங்கள்:\n- தலைப்பு: [தலைப்பு]\n- அமைப்பு: 3-வினாடி Hook, காட்சி, தமிழ் குரல், CTA, 10 Hashtags.' },
+        { title: 'விழிப்புணர்வு வாசகங்கள்', desc: '5 Slogans + Facebook பதிவு', prompt: 'பின்வரும் தலைப்பில் 5 தாக்கமான தமிழ் Slogans மற்றும் ஒரு Facebook பதிவை உருவாக்கித் தாருங்கள்:\n- தலைப்பு: [தலைப்பு]' },
+        { title: 'YouTube SEO திட்டம்', desc: 'தலைப்புகள் + Thumbnail + Outline', prompt: 'பின்வரும் YouTube வீடியோவுக்கு 5 SEO தலைப்புகள், 3 Thumbnail யோசனைகள் மற்றும் சுருக்கம் தாருங்கள்:\n- தலைப்பு: [தலைப்பு]' },
+        { title: 'விளம்பரப் பதிவு', desc: 'WhatsApp & Facebook விற்பனைப் பதிவு', prompt: 'பின்வரும் சேவை/தயாரிப்புக்கு கவர்ச்சிகரமான தமிழ் விளம்பரப் பதிவு எழுதித் தாருங்கள்:\n- பெயர்: [பெயர்]\n- சிறப்பம்சங்கள்: [விவரம்]' }
+      ],
+      language: [
+        { title: 'மும்மொழி கற்றல் அட்டவணை', desc: 'தமிழ் + English + சிங்களம்', prompt: 'பின்வரும் சூழலில் பயன்படும் 10 முக்கிய வாக்கியங்களை தமிழ், ஆங்கிலம், சிங்களம் (தமிழ் உச்சரிப்புடன்) அட்டவணையாகத் தாருங்கள்:\n- சூழல்: [உதா: அலுவலகம் / மருத்துவமனை]' },
+        { title: 'ஆங்கில மின்னஞ்சல் திருத்தம்', desc: 'Formal English Email Rewrite', prompt: 'கீழே உள்ள எனது குறிப்பை முறையான ஆங்கில மின்னஞ்சலாக (Formal Email) மாற்றித் தாருங்கள்:\n[உங்கள் குறிப்பு]' },
+        { title: 'சிங்கள உரையாடல் பயிற்சி', desc: 'இருவர் உரையாடல் + உச்சரிப்பு', prompt: 'பின்வரும் தலைப்பில் குறுகிய தமிழ்-சிங்கள உரையாடலைத் தமிழ் உச்சரிப்புடன் உருவாக்கித் தாருங்கள்:\n- தலைப்பு: [தலைப்பு]' },
+        { title: 'இலக்கணத் திருத்தம்', desc: 'பிழைகளைத் திருத்தி விளக்கம் பெறுக', prompt: 'கீழே உள்ள பத்தியின் இலக்கணப் பிழைகளைத் திருத்தி விளக்கத்தை அட்டவணையாகத் தாருங்கள்:\n[பத்தி]' }
+      ],
+      coding: [
+        { title: 'Interactive HTML Web App', desc: 'Live Canvas-இல் இயங்கும் செயலி', prompt: 'பின்வரும் தேவைக்கு Pure CSS கொண்ட முழுமையான Single-File HTML/CSS/JS Web App உருவாக்கித் தாருங்கள் (```html block-இல்):\n- செயலி: [உதா: Calculator / To-Do / Quiz]' },
+        { title: 'கோட் பிழை திருத்தம்', desc: 'Bug Fix + Optimization', prompt: 'கீழே உள்ள கோடில் உள்ள பிழைகளைச் சரிசெய்து தமிழில் விளக்கத்துடன் தாருங்கள்:\n```\n[உங்கள் கோட்]\n```' },
+        { title: 'Python ஆட்டோமேஷன்', desc: 'தரவு / கோப்பு ஸ்கிரிப்ட்', prompt: 'பின்வரும் பணியைத் தானாகச் செய்ய try/except கொண்ட Python ஸ்கிரிப்ட் எழுதித் தாருங்கள்:\n- பணி: [விவரம்]' },
+        { title: 'அட்டவணை & தரவு செயலி', desc: 'CSV/JSON Viewer Web App', prompt: 'பயனர் தரவை உள்ளிட்டு அட்டவணையாகப் பார்க்கக்கூடிய Single-File HTML/JS Web App உருவாக்கித் தாருங்கள்.' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORE_KEY = 'tamilai_ultra_zero_cdn_v1';
+    let state = loadState();
+    let isGenerating = false;
+    let pendingAttachments = [];
+    let currentCanvasCode = '';
+    let activeTplTab = 'office';
+    let recognition = null;
+    let isDictating = false;
+    let isLiveVoiceListening = false;
+
+    function defaultState() {
+      const id = 'th_' + Date.now();
+      return {
+        theme: 'dark',
+        activePersonaId: 'office',
+        activeThreadId: id,
+        proMode: false,
+        deepThink: false,
+        imageGenMode: false,
+        useKb: true,
+        outputLang: 'auto',
+        settings: { apiKey: '', temperature: 0.7, customCorePrompts: {} },
+        customPersonas: [],
+        kb: [],
+        memories: [],
+        threads: [{ id, personaId: 'office', title: 'புதிய உரையாடல்', pinned: false, updatedAt: Date.now(), messages: [] }]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        if (!p.threads || !p.threads.length) return defaultState();
+        p.settings = p.settings || { apiKey: '', temperature: 0.7, customCorePrompts: {} };
+        p.settings.customCorePrompts = p.settings.customCorePrompts || {};
+        p.customPersonas = p.customPersonas || [];
+        p.kb = p.kb || [];
+        p.memories = p.memories || [];
+        return p;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function getAllPersonas() { return [...BUILTIN_PERSONAS, ...state.customPersonas]; }
+    function getPersona(id) {
+      const base = getAllPersonas().find(p => p.id === id) || BUILTIN_PERSONAS[0];
+      const override = state.settings.customCorePrompts[base.id];
+      return override ? { ...base, systemPrompt: override } : base;
+    }
+    function getActiveThread() {
+      let th = state.threads.find(t => t.id === state.activeThreadId);
+      if (!th) { th = state.threads[0]; state.activeThreadId = th.id; }
+      return th;
+    }
+
+    // =========================================================================
+    // 3. ZERO-DEPENDENCY BUILT-IN MARKDOWN RENDERER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderMarkdown(mdText) {
+      if (!mdText) return '';
+      const codeBlocks = [];
+      let text = String(mdText).replace(/```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push({ lang: (lang || 'code').toLowerCase(), code: code.replace(/\n$/, '') });
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = text.split('\n');
+      let html = '';
+      let inUl = false, inOl = false, inTable = false, tableRows = [];
+
+      const closeLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      const flushTable = () => {
+        if (!inTable || !tableRows.length) return;
+        const cleanRows = tableRows.filter(r => !/^\|?[\s:-]+\|[\s|:-]*$/.test(r.trim()));
+        if (cleanRows.length) {
+          html += '<div class="table-wrap"><table>';
+          cleanRows.forEach((row, rIdx) => {
+            const cells = row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => inlineFormat(c.trim()));
+            const tag = rIdx === 0 ? 'th' : 'td';
+            html += `<tr>${cells.map(c => `<${tag}>${c}</${tag}>`).join('')}</tr>`;
+          });
+          html += '</table></div>';
+        }
+        inTable = false;
+        tableRows = [];
+      };
+
+      const inlineFormat = (s) => {
+        let out = escapeHtml(s);
+        out = out.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
+        out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        return out;
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (/^@@CODEBLOCK_(\d+)@@$/.test(trimmed)) {
+          closeLists(); flushTable();
+          html += trimmed;
+          continue;
+        }
+
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          closeLists();
+          inTable = true;
+          tableRows.push(trimmed);
+          continue;
+        } else if (inTable) {
+          flushTable();
+        }
+
+        if (!trimmed) { closeLists(); continue; }
+        if (/^---+$/.test(trimmed)) { closeLists(); html += '<hr />'; continue; }
+
+        const hMatch = trimmed.match(/^(#{1,3})\s+(.*)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = hMatch[1].length;
+          html += `<h${lvl}>${inlineFormat(hMatch[2])}</h${lvl}>`;
+          continue;
+        }
+
+        if (trimmed.startsWith('> ')) {
+          closeLists();
+          html += `<blockquote>${inlineFormat(trimmed.slice(2))}</blockquote>`;
+          continue;
+        }
+
+        const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inlineFormat(ulMatch[1])}</li>`;
+          continue;
+        }
+
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${inlineFormat(olMatch[1])}</li>`;
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${inlineFormat(trimmed)}</p>`;
+      }
+      closeLists();
+      flushTable();
+
+      // Restore fenced code blocks with Copy & Canvas buttons
+      html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => {
+        const blk = codeBlocks[Number(idx)];
+        const encoded = encodeURIComponent(blk.code);
+        const showCanvas = blk.lang === 'html' || blk.lang === 'svg' || blk.code.includes('<html');
+        return `
+          <div class="code-block">
+            <div class="code-header">
+              <span>${escapeHtml(blk.lang)}</span>
+              <div class="code-actions">
+                <button class="code-btn" onclick="copyText(decodeURIComponent('${encoded}'))">📋 நகலெடு</button>
+                ${showCanvas ? `<button class="code-btn canvas-open" onclick="openCanvasWithCode(decodeURIComponent('${encoded}'))">🖥️ Canvas-இல் திற</button>` : ''}
+              </div>
+            </div>
+            <pre><code>${escapeHtml(blk.code)}</code></pre>
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    function extractThinking(text) {
+      const m = (text || '').match(/<(?:think|thinking)>([\s\S]*?)<\/(?:think|thinking)>/i);
+      if (!m) return { thinking: '', answer: text || '' };
+      return {
+        thinking: m[1].trim(),
+        answer: text.replace(/<(?:think|thinking)>[\s\S]*?<\/(?:think|thinking)>/i, '').trim()
+      };
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING
+    // =========================================================================
+    function initApp() {
+      applyTheme();
+      renderPersonas();
+      renderThreads();
+      renderHeader();
+      renderToggles();
+      renderChat();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const btn = document.getElementById('themeBtn');
+      if (btn) btn.textContent = state.theme === 'dark' ? '☀️ ஒளி பயன்முறை' : '🌙 இருள் பயன்முறை';
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarBackdrop').classList.toggle('open', open);
+    }
+
+    function renderPersonas() {
+      const list = document.getElementById('personaList');
+      list.innerHTML = getAllPersonas().map(p => {
+        const isCustom = !BUILTIN_PERSONAS.some(b => b.id === p.id);
+        return `
+          <div class="persona-item ${state.activePersonaId === p.id ? 'active' : ''}" onclick="selectPersona('${p.id}')">
+            <span class="persona-icon">${escapeHtml(p.emoji)}</span>
+            <div class="persona-meta">
+              <div class="persona-name">${escapeHtml(p.name)}</div>
+              <div class="persona-desc">${escapeHtml(p.desc)}</div>
+            </div>
+            ${isCustom ? `<button class="mini-icon-btn" onclick="event.stopPropagation(); openBotModal('${p.id}')" title="திருத்து">✏️</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectPersona(id) {
+      state.activePersonaId = id;
+      const th = getActiveThread();
+      if (th.messages.length === 0) th.personaId = id;
+      saveState();
+      renderPersonas();
+      renderHeader();
+      renderChat();
+      toggleSidebar(false);
+    }
+
+    function renderHeader() {
+      const p = getPersona(state.activePersonaId);
+      document.getElementById('activePersonaTitle').textContent = `${p.emoji} ${p.name}`;
+      document.getElementById('activePersonaSub').textContent = p.desc;
+    }
+
+    function renderThreads() {
+      const q = (document.getElementById('threadSearch').value || '').toLowerCase();
+      const sorted = [...state.threads]
+        .filter(t => t.title.toLowerCase().includes(q))
+        .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updatedAt - a.updatedAt);
+
+      document.getElementById('threadList').innerHTML = sorted.map(t => `
+        <div class="thread-item ${t.id === state.activeThreadId ? 'active' : ''}" onclick="switchThread('${t.id}')">
+          <span>${t.pinned ? '📌' : '💬'}</span>
+          <div class="thread-title">${escapeHtml(t.title)}</div>
+          <div class="thread-actions">
+            <button class="mini-icon-btn" onclick="event.stopPropagation(); togglePinThread('${t.id}')" title="Pin">📌</button>
+            <button class="mini-icon-btn" onclick="event.stopPropagation(); deleteThread('${t.id}')" title="நீக்கு">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function createNewThread() {
+      const id = 'th_' + Date.now();
+      state.threads.unshift({ id, personaId: state.activePersonaId, title: 'புதிய உரையாடல்', pinned: false, updatedAt: Date.now(), messages: [] });
+      state.activeThreadId = id;
+      saveState();
+      renderThreads();
+      renderChat();
+      toggleSidebar(false);
+    }
+
+    function switchThread(id) {
+      state.activeThreadId = id;
+      const th = getActiveThread();
+      state.activePersonaId = th.personaId || 'office';
+      saveState();
+      renderPersonas();
+      renderThreads();
+      renderHeader();
+      renderChat();
+      toggleSidebar(false);
+    }
+
+    function togglePinThread(id) {
+      const t = state.threads.find(x => x.id === id);
+      if (t) { t.pinned = !t.pinned; saveState(); renderThreads(); }
+    }
+
+    function deleteThread(id) {
+      state.threads = state.threads.filter(x => x.id !== id);
+      if (!state.threads.length) {
+        createNewThread();
+        return;
+      }
+      if (state.activeThreadId === id) state.activeThreadId = state.threads[0].id;
+      saveState();
+      renderThreads();
+      renderChat();
+    }
+
+    function renderToggles() {
+      const pBtn = document.getElementById('proModeBtn');
+      pBtn.textContent = state.proMode ? '💎 ஆழமானது (Pro)' : '⚡ வேகம்';
+      pBtn.className = 'toggle-pill ' + (state.proMode ? 'active-amber' : '');
+
+      const dBtn = document.getElementById('deepThinkBtn');
+      dBtn.className = 'toggle-pill ' + (state.deepThink ? 'active-violet' : '');
+
+      const iBtn = document.getElementById('imageGenBtn');
+      iBtn.className = 'toggle-pill ' + (state.imageGenMode ? 'active-pink' : '');
+
+      const kBtn = document.getElementById('useKbBtn');
+      kBtn.className = 'toggle-pill ' + (state.useKb && state.kb.length ? 'active-emerald' : '');
+
+      document.getElementById('outputLangSelect').value = state.outputLang || 'auto';
+      document.getElementById('promptInput').placeholder = state.imageGenMode
+        ? 'நீங்கள் உருவாக்க விரும்பும் படத்தைத் தமிழ் அல்லது ஆங்கிலத்தில் விவரிக்கவும்...'
+        : "கேள்வி கேளுங்கள் அல்லது '/' தட்டச்சு செய்க...";
+    }
+
+    function toggleProMode() { state.proMode = !state.proMode; saveState(); renderToggles(); showToast(state.proMode ? '💎 Pro பயன்முறை ON' : '⚡ வேகம் ON'); }
+    function toggleDeepThink() { state.deepThink = !state.deepThink; saveState(); renderToggles(); showToast(state.deepThink ? '🧠 ஆழமான சிந்தனை ON' : 'ஆழமான சிந்தனை OFF'); }
+    function toggleImageGen() { state.imageGenMode = !state.imageGenMode; saveState(); renderToggles(); showToast(state.imageGenMode ? '🎨 AI படம் உருவாக்கம் ON' : 'உரையாடல் பயன்முறை'); }
+    function toggleUseKb() { state.useKb = !state.useKb; saveState(); renderToggles(); showToast(state.useKb ? '📚 அறிவுத் தளம் இணைக்கப்பட்டது' : 'அறிவுத் தளம் OFF'); }
+    function changeOutputLang(v) { state.outputLang = v; saveState(); }
+
+    function renderChat() {
+      const feed = document.getElementById('chatFeed');
+      const th = getActiveThread();
+      const persona = getPersona(state.activePersonaId);
+
+      if (!th.messages.length) {
+        const chips = (persona.chips || ['இன்று எனக்கு எப்படி உதவலாம்?']).map(c =>
+          `<button class="quick-chip" onclick="useQuickPrompt('${escapeHtml(c).replace(/'/g, "\\'")}')">${escapeHtml(c)}</button>`
+        ).join('');
+        feed.innerHTML = `
+          <div class="welcome-card">
+            <div class="welcome-emoji">${escapeHtml(persona.emoji)}</div>
+            <div class="welcome-title">${escapeHtml(persona.name)}</div>
+            <div class="welcome-desc">${escapeHtml(persona.desc)}</div>
+            <div class="quick-chips">${chips}</div>
+          </div>
+        `;
+        return;
+      }
+
+      feed.innerHTML = `<div class="chat-container">${th.messages.map((m, idx) => {
+        if (m.role === 'user') {
+          const atts = (m.attachments || []).map(a =>
+            a.type === 'image'
+              ? `<img src="${a.dataUrl}" class="msg-att-img" onclick="openLightbox('${a.dataUrl}')" />`
+              : `<span class="msg-att-file">📄 ${escapeHtml(a.name)}</span>`
+          ).join('');
+          return `
+            <div class="msg-row user">
+              <div class="msg-bubble">
+                ${atts ? `<div class="msg-attachments">${atts}</div>` : ''}
+                <div style="white-space:pre-wrap;">${escapeHtml(m.text)}</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const { thinking, answer } = extractThinking(m.text);
+        const renderedHtml = answer ? renderMarkdown(answer) : '';
+        const hasTable = renderedHtml.includes('<table>');
+        const imgHtml = m.imageUrl ? `
+          <div class="gen-image-wrap">
+            <img src="${m.imageUrl}" class="gen-image" onclick="openLightbox('${m.imageUrl}')" alt="AI Generated" />
+            <div><a href="${m.imageUrl}" download="tamilai_image_${idx}.png" class="tool-chip" style="text-decoration:none;">⬇️ படத்தைப் பதிவிறக்கு</a></div>
+          </div>
+        ` : '';
+
+        return `
+          <div class="msg-row model">
+            <div class="msg-avatar">${escapeHtml(persona.emoji)}</div>
+            <div class="msg-bubble">
+              ${thinking ? `<details class="think-box"><summary>🧠 சிந்தனைச் செயல்முறை (Thought Process)</summary><div class="think-content">${escapeHtml(thinking)}</div></details>` : ''}
+              ${imgHtml}
+              ${renderedHtml ? `<div class="md-body">${renderedHtml}</div>` : ''}
+              <div class="msg-toolbar">
+                ${answer ? `<button class="tool-chip" onclick="copyMessage(${idx})">📋 நகலெடு</button>` : ''}
+                ${answer ? `<button class="tool-chip" onclick="readAloud(${idx})">🔊 கேட்க</button>` : ''}
+                ${answer ? `<button class="tool-chip" onclick="exportWord(${idx})">📄 Word</button>` : ''}
+                ${answer ? `<button class="tool-chip" onclick="exportMd(${idx})">📝 .md</button>` : ''}
+                ${answer ? `<button class="tool-chip" onclick="printMsgA4(${idx})">🖨️ A4</button>` : ''}
+                ${hasTable ? `<button class="tool-chip csv" onclick="exportCsv(${idx})">📊 CSV பதிவிறக்கம்</button>` : ''}
+                ${answer ? `<button class="tool-chip canvas" onclick="openMsgInCanvas(${idx})">🖥️ Canvas</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}</div>`;
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function useQuickPrompt(text) {
+      const inp = document.getElementById('promptInput');
+      inp.value = text;
+      onPromptInput(inp);
+      inp.focus();
+    }
+
+    // =========================================================================
+    // 5. COMPOSER, SLASH COMMANDS & ATTACHMENTS
+    // =========================================================================
+    function onPromptInput(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+
+      const val = el.value;
+      const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+      document.getElementById('composerStats').textContent = `${words} சொற்கள் • ${val.length} எழுத்துகள்`;
+
+      const menu = document.getElementById('slashMenu');
+      if (val.startsWith('/') && !val.includes(' ')) {
+        const matches = SLASH_COMMANDS.filter(c => c.cmd.includes(val));
+        if (matches.length) {
+          menu.innerHTML = matches.map(c => `
+            <button class="slash-item" onclick="applySlash('${c.cmd}')">
+              <span class="slash-cmd">${c.cmd}</span>
+              <span class="slash-desc">${c.desc}</span>
+            </button>
+          `).join('');
+          menu.classList.add('open');
+          return;
+        }
+      }
+      menu.classList.remove('open');
+    }
+
+    function applySlash(cmd) {
+      const item = SLASH_COMMANDS.find(c => c.cmd === cmd);
+      document.getElementById('slashMenu').classList.remove('open');
+      const inp = document.getElementById('promptInput');
+      if (item.action === 'imageGen') {
+        state.imageGenMode = true;
+        saveState();
+        renderToggles();
+        inp.value = '';
+      } else {
+        inp.value = item.template;
+      }
+      onPromptInput(inp);
+      inp.focus();
+    }
+
+    function onPromptKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    function handleFileUpload(files) {
+      Array.from(files).forEach(file => {
+        const reader = new FileReader();
+        if (file.type.startsWith('image/')) {
+          reader.onload = () => {
+            pendingAttachments.push({ type: 'image', name: file.name, mimeType: file.type, dataUrl: reader.result, base64: reader.result.split(',')[1] });
+            renderPendingFiles();
+          };
+          reader.readAsDataURL(file);
+        } else {
+          reader.onload = () => {
+            pendingAttachments.push({ type: 'text', name: file.name, content: String(reader.result).slice(0, 18000) });
+            renderPendingFiles();
+          };
+          reader.readAsText(file);
+        }
+      });
+      document.getElementById('fileInput').value = '';
+    }
+
+    function renderPendingFiles() {
+      const box = document.getElementById('pendingFiles');
+      if (!pendingAttachments.length) { box.classList.remove('has-items'); box.innerHTML = ''; return; }
+      box.classList.add('has-items');
+      box.innerHTML = pendingAttachments.map((a, i) => `
+        <div class="att-chip">
+          ${a.type === 'image' ? `<img src="${a.dataUrl}" />` : '📄'}
+          <span>${escapeHtml(a.name)}</span>
+          <button onclick="pendingAttachments.splice(${i},1); renderPendingFiles();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 6. GEMINI API ENGINE (WITH EXPONENTIAL BACKOFF)
+    // =========================================================================
+    async function fetchWithBackoff(url, payload, retries = 3) {
+      let delay = 1000;
+      for (let i = 0; i < retries; i++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function buildSystemInstruction(persona) {
+      const langRules = {
+        auto: 'Respond in the same language as the user (default to natural Tamil).',
+        tamil: 'Respond strictly in clear, natural Tamil.',
+        english: 'Respond strictly in clear, professional English.',
+        sinhala: 'Respond strictly in clear, natural Sinhala.'
+      };
+      let sys = `${persona.systemPrompt}\n\nLanguage Rule: ${langRules[state.outputLang || 'auto']}`;
+      sys += state.proMode
+        ? '\nDepth: Provide a thorough, executive-grade response with examples and Markdown tables where useful.'
+        : '\nDepth: Be clear, concise, and easy to read.';
+      if (state.deepThink) {
+        sys += '\nDEEP THINKING: First write your step-by-step reasoning inside <think>...</think> tags, then write the final polished answer outside the tags.';
+      }
+      if (state.memories.length) {
+        sys += '\n\nUSER MEMORY:\n' + state.memories.map(m => '- ' + m.text).join('\n');
+      }
+      if (state.useKb && state.kb.length) {
+        sys += '\n\nKNOWLEDGE BASE:\n' + state.kb.map(k => `[${k.title}]: ${k.content}`).join('\n');
+      }
+      return sys;
+    }
+
+    async function sendMessage() {
+      if (isGenerating) return;
+      const inp = document.getElementById('promptInput');
+      const text = inp.value.trim();
+      if (!text && !pendingAttachments.length) return;
+
+      const th = getActiveThread();
+      const atts = [...pendingAttachments];
+      pendingAttachments = [];
+      renderPendingFiles();
+
+      th.messages.push({ role: 'user', text, attachments: atts });
+      if (th.title === 'புதிய உரையாடல்' && text) th.title = text.slice(0, 32);
+      th.updatedAt = Date.now();
+      inp.value = '';
+      onPromptInput(inp);
+      saveState();
+      renderThreads();
+      renderChat();
+
+      // Add loading indicator
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+      const feed = document.getElementById('chatFeed');
+      const loader = document.createElement('div');
+      loader.className = 'chat-container';
+      loader.style.marginTop = '14px';
+      loader.innerHTML = `<div class="msg-row model"><div class="msg-avatar">✨</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div></div>`;
+      feed.appendChild(loader);
+      feed.scrollTop = feed.scrollHeight;
+
+      try {
+        const apiKey = (state.settings.apiKey || '').trim();
+        if (state.imageGenMode) {
+          const imgUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-image:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text }] }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          };
+          const data = await fetchWithBackoff(imgUrl, payload);
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = parts.find(p => p.inlineData);
+          const txtPart = parts.find(p => p.text);
+          if (imgPart) {
+            const dataUri = `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`;
+            th.messages.push({ role: 'model', text: txtPart?.text || 'உங்கள் AI படம் தயாராகிவிட்டது!', imageUrl: dataUri });
+          } else {
+            th.messages.push({ role: 'model', text: txtPart?.text || 'படத்தை உருவாக்க முடியவில்லை. வேறு விளக்கத்துடன் முயற்சிக்கவும்.' });
+          }
+        } else {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const persona = getPersona(state.activePersonaId);
+          const contents = th.messages.slice(-12).map(m => {
+            const parts = [];
+            let fullText = m.text || '';
+            (m.attachments || []).forEach(a => {
+              if (a.type === 'text') fullText += `\n\n[File: ${a.name}]\n${a.content}`;
+              if (a.type === 'image' && a.base64) parts.push({ inlineData: { mimeType: a.mimeType, data: a.base64 } });
+            });
+            if (fullText) parts.unshift({ text: fullText });
+            return { role: m.role === 'user' ? 'user' : 'model', parts };
+          });
+          const payload = {
+            contents,
+            systemInstruction: { parts: [{ text: buildSystemInstruction(persona) }] },
+            generationConfig: { temperature: Number(state.settings.temperature ?? 0.7) }
+          };
+          const data = await fetchWithBackoff(apiUrl, payload);
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.';
+          th.messages.push({ role: 'model', text: reply });
+        }
+      } catch (e) {
+        th.messages.push({ role: 'model', text: '⚠️ இணைப்புப் பிழை ஏற்பட்டது. இணைய இணைப்பை அல்லது அமைப்புகளில் உள்ள API Key-ஐச் சரிபார்க்கவும்.' });
+      } finally {
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+        saveState();
+        renderChat();
+      }
+    }
+
+    async function enhancePrompt() {
+      const inp = document.getElementById('promptInput');
+      const raw = inp.value.trim();
+      if (!raw) { showToast('மேம்படுத்த முதலில் ஒரு சிறு குறிப்பைத் தட்டச்சு செய்க.'); return; }
+      const btn = document.getElementById('enhanceBtn');
+      btn.disabled = true; btn.textContent = '⏳';
+      try {
+        const apiKey = (state.settings.apiKey || '').trim();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const payload = {
+          contents: [{ role: 'user', parts: [{ text: `Rewrite this short user prompt into a clear, detailed, structured prompt in the same language (Tamil/English/Sinhala). Return ONLY the improved prompt:\n\n${raw}` }] }],
+          generationConfig: { temperature: 0.5 }
+        };
+        const data = await fetchWithBackoff(url, payload);
+        const improved = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (improved) { inp.value = improved; onPromptInput(inp); showToast('✨ கேள்வி மேம்படுத்தப்பட்டது!'); }
+      } catch {
+        showToast('மேம்படுத்துவதில் சிக்கல்.');
+      } finally {
+        btn.disabled = false; btn.textContent = '✨';
+      }
+    }
+
+    // =========================================================================
+    // 7. VOICE DICTATION & LIVE VOICE MODE
+    // =========================================================================
+    function toggleDictation() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('இந்த பிரவுசரில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை.'); return; }
+      const btn = document.getElementById('micBtn');
+      if (isDictating && recognition) { recognition.stop(); return; }
+      recognition = new SR();
+      recognition.lang = state.outputLang === 'english' ? 'en-US' : 'ta-IN';
+      recognition.interimResults = false;
+      recognition.onstart = () => { isDictating = true; btn.classList.add('mic-active'); showToast('🎤 பேசுங்கள்...'); };
+      recognition.onresult = (e) => {
+        const t = e.results[0][0].transcript;
+        const inp = document.getElementById('promptInput');
+        inp.value = (inp.value ? inp.value + ' ' : '') + t;
+        onPromptInput(inp);
+      };
+      recognition.onend = () => { isDictating = false; btn.classList.remove('mic-active'); };
+      recognition.start();
+    }
+
+    function openLiveVoice() {
+      document.getElementById('voiceOverlay').classList.add('open');
+    }
+    function closeLiveVoice() {
+      document.getElementById('voiceOverlay').classList.remove('open');
+      if (recognition) try { recognition.stop(); } catch {}
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      isLiveVoiceListening = false;
+      document.getElementById('voiceOrb').classList.remove('listening');
+    }
+
+    function toggleLiveVoiceTurn() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('குரல் அங்கீகாரம் ஆதரிக்கப்படவில்லை.'); return; }
+      const orb = document.getElementById('voiceOrb');
+      const status = document.getElementById('voiceStatus');
+      const trans = document.getElementById('voiceTranscript');
+
+      if (isLiveVoiceListening && recognition) { recognition.stop(); return; }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+      recognition = new SR();
+      recognition.lang = state.outputLang === 'english' ? 'en-US' : 'ta-IN';
+      recognition.onstart = () => {
+        isLiveVoiceListening = true;
+        orb.classList.add('listening');
+        status.textContent = 'கேட்டுக்கொண்டிருக்கிறேன்...';
+      };
+      recognition.onresult = async (e) => {
+        const spoken = e.results[0][0].transcript;
+        trans.textContent = 'நீங்கள்: ' + spoken;
+        status.textContent = 'சிந்திக்கிறேன்...';
+        orb.classList.remove('listening');
+        try {
+          const apiKey = (state.settings.apiKey || '').trim();
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: spoken }] }],
+            systemInstruction: { parts: [{ text: 'You are a friendly Tamil/English voice assistant. Reply concisely in 2-3 natural spoken sentences.' }] }
+          };
+          const data = await fetchWithBackoff(url, payload);
+          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'மன்னிக்கவும், புரியவில்லை.';
+          trans.textContent = reply;
+          status.textContent = 'பதிலளிக்கிறேன்...';
+          if (window.speechSynthesis) {
+            const u = new SpeechSynthesisUtterance(reply);
+            u.lang = /[அ-ஹ]/.test(reply) ? 'ta-IN' : 'en-US';
+            u.onend = () => { status.textContent = 'பேசத் தயாராக உள்ளது'; };
+            window.speechSynthesis.speak(u);
+          }
+        } catch {
+          status.textContent = 'பிழை ஏற்பட்டது';
+        }
+      };
+      recognition.onend = () => { isLiveVoiceListening = false; orb.classList.remove('listening'); };
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 8. LIVE CANVAS PANEL
+    // =========================================================================
+    function openCanvasWithCode(code) {
+      currentCanvasCode = code;
+      document.getElementById('canvasEditor').value = code;
+      document.getElementById('canvasIframe').srcdoc = code;
+      document.getElementById('canvasPanel').classList.add('open');
+      switchCanvasTab('preview');
+    }
+
+    function openMsgInCanvas(idx) {
+      const msg = getActiveThread().messages[idx];
+      if (!msg) return;
+      const ans = extractThinking(msg.text).answer;
+      const htmlMatch = ans.match(/```html\n([\s\S]*?)```/i);
+      const code = htmlMatch
+        ? htmlMatch[1]
+        : `<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><style>body{font-family:-apple-system,sans-serif;padding:24px;line-height:1.65;max-width:760px;margin:auto;color:#111;}</style></head><body>${renderMarkdown(ans)}</body></html>`;
+      openCanvasWithCode(code);
+    }
+
+    function switchCanvasTab(tab) {
+      document.getElementById('tabPreview').classList.toggle('active', tab === 'preview');
+      document.getElementById('tabCode').classList.toggle('active', tab === 'code');
+      document.getElementById('canvasIframe').style.display = tab === 'preview' ? 'block' : 'none';
+      document.getElementById('canvasEditor').style.display = tab === 'code' ? 'block' : 'none';
+    }
+
+    function onCanvasEdit(val) {
+      currentCanvasCode = val;
+      document.getElementById('canvasIframe').srcdoc = val;
+    }
+
+    function closeCanvas() { document.getElementById('canvasPanel').classList.remove('open'); }
+    function copyCanvas() { copyText(currentCanvasCode); }
+    function downloadCanvas() { downloadBlob(currentCanvasCode, `tamilai_canvas_${Date.now()}.html`, 'text/html'); }
+    function printCanvas() {
+      document.getElementById('printArea').innerHTML = currentCanvasCode;
+      window.print();
+    }
+
+    // =========================================================================
+    // 9. EXPORT, COPY, TTS & PRINT UTILITIES
+    // =========================================================================
+    function copyText(str) {
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('நகலெடுக்கப்பட்டது ✓'); } catch { showToast('நகலெடுக்க முடியவில்லை'); }
+      document.body.removeChild(ta);
+    }
+
+    function copyMessage(idx) {
+      const m = getActiveThread().messages[idx];
+      if (m) copyText(extractThinking(m.text).answer);
+    }
+
+    function readAloud(idx) {
+      const m = getActiveThread().messages[idx];
+      if (!m || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const ans = extractThinking(m.text).answer.replace(/[#*`]/g, '');
+      const u = new SpeechSynthesisUtterance(ans);
+      u.lang = /[அ-ஹ]/.test(ans) ? 'ta-IN' : 'en-US';
+      window.speechSynthesis.speak(u);
+      showToast('🔊 வாசிக்கிறது...');
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob(['\ufeff', content], { type: mime + ';charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportWord(idx) {
+      const m = getActiveThread().messages[idx];
+      if (!m) return;
+      const html = `<!DOCTYPE html><html lang="ta"><head><meta charset="utf-8"><style>body{font-family:"Noto Sans Tamil",Arial,sans-serif;font-size:11pt;line-height:1.6;}table{border-collapse:collapse;width:100%;}th,td{border:1px solid #333;padding:6px;}</style></head><body>${renderMarkdown(extractThinking(m.text).answer)}</body></html>`;
+      downloadBlob(html, `tamilai_doc_${Date.now()}.doc`, 'application/msword');
+      showToast('📄 Word (.doc) பதிவிறக்கப்பட்டது ✓');
+    }
+
+    function exportMd(idx) {
+      const m = getActiveThread().messages[idx];
+      if (!m) return;
+      downloadBlob(extractThinking(m.text).answer, `tamilai_${Date.now()}.md`, 'text/markdown');
+      showToast('📝 Markdown (.md) பதிவிறக்கப்பட்டது ✓');
+    }
+
+    function exportCsv(idx) {
+      const m = getActiveThread().messages[idx];
+      if (!m) return;
+      const lines = extractThinking(m.text).answer.split('\n').filter(l => l.trim().startsWith('|') && l.trim().endsWith('|'));
+      const dataLines = lines.filter(l => !/^\|?[\s:-]+\|[\s|:-]*$/.test(l.trim()));
+      if (!dataLines.length) return;
+      const csv = dataLines.map(l => l.trim().slice(1, -1).split('|').map(c => `"${c.trim().replace(/"/g, '""')}"`).join(',')).join('\n');
+      downloadBlob(csv, `tamilai_table_${Date.now()}.csv`, 'text/csv');
+      showToast('📊 CSV பதிவிறக்கப்பட்டது ✓');
+    }
+
+    function printMsgA4(idx) {
+      const m = getActiveThread().messages[idx];
+      if (!m) return;
+      document.getElementById('printArea').innerHTML = renderMarkdown(extractThinking(m.text).answer);
+      window.print();
+    }
+
+    // =========================================================================
+    // 10. MODALS (TEMPLATES, CUSTOM BOT, KB, MEMORY, SETTINGS, LIGHTBOX)
+    // =========================================================================
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      openModal('lightboxModal');
+    }
+
+    function openTemplatesModal() {
+      activeTplTab = ['office', 'content', 'language', 'coding'].includes(state.activePersonaId) ? state.activePersonaId : 'office';
+      renderTemplates();
+      openModal('templatesModal');
+    }
+
+    function renderTemplates() {
+      const tabs = [
+        { id: 'office', label: '💼 அலுவலகம்' },
+        { id: 'content', label: '🎬 உள்ளடக்கம்' },
+        { id: 'language', label: '🌐 மொழி' },
+        { id: 'coding', label: '💻 கோடிங்' }
+      ];
+      document.getElementById('tplTabs').innerHTML = tabs.map(t =>
+        `<button class="tpl-tab ${activeTplTab === t.id ? 'active' : ''}" onclick="activeTplTab='${t.id}'; renderTemplates();">${t.label}</button>`
+      ).join('');
+      document.getElementById('tplGrid').innerHTML = (SMART_TEMPLATES[activeTplTab] || []).map((tpl, i) => `
+        <button class="tpl-card" onclick="useTemplate('${activeTplTab}', ${i})">
+          <div class="tpl-card-title">${escapeHtml(tpl.title)}</div>
+          <div class="tpl-card-desc">${escapeHtml(tpl.desc)}</div>
+        </button>
+      `).join('');
+    }
+
+    function useTemplate(tab, idx) {
+      const tpl = SMART_TEMPLATES[tab][idx];
+      closeModal('templatesModal');
+      useQuickPrompt(tpl.prompt);
+      showToast('மாதிரி உள்ளிடப்பட்டது ✓');
+    }
+
+    // Custom Bot Builder
+    function openBotModal(editId = '') {
+      document.getElementById('editBotId').value = editId;
+      const delBtn = document.getElementById('deleteBotBtn');
+      if (editId) {
+        const b = state.customPersonas.find(x => x.id === editId);
+        document.getElementById('botModalTitle').textContent = '✏️ Custom Bot திருத்து';
+        document.getElementById('botEmoji').value = b.emoji;
+        document.getElementById('botName').value = b.name;
+        document.getElementById('botDesc').value = b.desc;
+        document.getElementById('botPrompt').value = b.systemPrompt;
+        delBtn.style.display = 'inline-block';
+      } else {
+        document.getElementById('botModalTitle').textContent = '🤖 புதிய Custom Bot உருவாக்கு';
+        document.getElementById('botEmoji').value = '🤖';
+        document.getElementById('botName').value = '';
+        document.getElementById('botDesc').value = '';
+        document.getElementById('botPrompt').value = '';
+        delBtn.style.display = 'none';
+      }
+      openModal('botModal');
+    }
+
+    function saveCustomBot() {
+      const name = document.getElementById('botName').value.trim();
+      const prompt = document.getElementById('botPrompt').value.trim();
+      if (!name || !prompt) { showToast('பெயர் மற்றும் அறிவுறுத்தலை உள்ளிடவும்.'); return; }
+      const editId = document.getElementById('editBotId').value;
+      const obj = {
+        id: editId || 'bot_' + Date.now(),
+        emoji: document.getElementById('botEmoji').value.trim() || '🤖',
+        name,
+        desc: document.getElementById('botDesc').value.trim() || 'தனிப்பயன் AI உதவியாளர்',
+        systemPrompt: prompt,
+        chips: ['எனக்கு எப்படி உதவலாம்?']
+      };
+      if (editId) {
+        const idx = state.customPersonas.findIndex(x => x.id === editId);
+        if (idx >= 0) state.customPersonas[idx] = obj;
+      } else {
+        state.customPersonas.push(obj);
+      }
+      state.activePersonaId = obj.id;
+      saveState();
+      renderPersonas();
+      renderHeader();
+      renderChat();
+      closeModal('botModal');
+      showToast('Custom Bot சேமிக்கப்பட்டது ✓');
+    }
+
+    function deleteCustomBot() {
+      const editId = document.getElementById('editBotId').value;
+      state.customPersonas = state.customPersonas.filter(x => x.id !== editId);
+      state.activePersonaId = 'office';
+      saveState();
+      renderPersonas();
+      renderHeader();
+      closeModal('botModal');
+      showToast('Custom Bot நீக்கப்பட்டது');
+    }
+
+    // Knowledge Base
+    function openKbModal() { renderKb(); openModal('kbModal'); }
+    function renderKb() {
+      document.getElementById('kbList').innerHTML = state.kb.length
+        ? state.kb.map((k, i) => `<div class="item-card"><div class="item-card-text"><strong>${escapeHtml(k.title)}</strong><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${escapeHtml(k.content.slice(0, 140))}</div></div><button class="btn-danger" onclick="state.kb.splice(${i},1);saveState();renderKb();renderToggles();">நீக்கு</button></div>`).join('')
+        : '<div style="font-size:12.5px;color:var(--text-muted);">இன்னும் தகவல்கள் சேர்க்கப்படவில்லை.</div>';
+    }
+    function addKbItem() {
+      const title = document.getElementById('kbTitle').value.trim() || 'குறிப்பு';
+      const content = document.getElementById('kbContent').value.trim();
+      if (!content) return;
+      state.kb.push({ id: Date.now(), title, content });
+      document.getElementById('kbTitle').value = '';
+      document.getElementById('kbContent').value = '';
+      saveState(); renderKb(); renderToggles(); showToast('அறிவுத் தளத்தில் சேர்க்கப்பட்டது ✓');
+    }
+
+    // Memory
+    function openMemoryModal() { renderMemories(); openModal('memoryModal'); }
+    function renderMemories() {
+      document.getElementById('memoryList').innerHTML = state.memories.length
+        ? state.memories.map((m, i) => `<div class="item-card"><div class="item-card-text">${escapeHtml(m.text)}</div><button class="btn-danger" onclick="state.memories.splice(${i},1);saveState();renderMemories();">நீக்கு</button></div>`).join('')
+        : '<div style="font-size:12.5px;color:var(--text-muted);">நினைவகக் குறிப்புகள் இல்லை.</div>';
+    }
+    function addMemoryItem() {
+      const inp = document.getElementById('memoryInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      state.memories.push({ id: Date.now(), text });
+      inp.value = '';
+      saveState(); renderMemories(); showToast('நினைவகத்தில் சேர்க்கப்பட்டது ✓');
+    }
+
+    // Settings
+    function openSettingsModal() {
+      document.getElementById('apiKeyInput').value = state.settings.apiKey || '';
+      document.getElementById('tempSlider').value = state.settings.temperature ?? 0.7;
+      document.getElementById('tempVal').textContent = state.settings.temperature ?? 0.7;
+      loadCorePrompt();
+      openModal('settingsModal');
+    }
+    function loadCorePrompt() {
+      const mode = document.getElementById('coreModeSelect').value;
+      document.getElementById('corePromptBox').value = getPersona(mode).systemPrompt;
+    }
+    function saveSettings() {
+      state.settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.settings.temperature = parseFloat(document.getElementById('tempSlider').value);
+      const mode = document.getElementById('coreModeSelect').value;
+      const pTxt = document.getElementById('corePromptBox').value.trim();
+      if (pTxt) state.settings.customCorePrompts[mode] = pTxt;
+      saveState();
+      closeModal('settingsModal');
+      showToast('அமைப்புகள் சேமிக்கப்பட்டன ✓');
+    }
+    function exportWorkspace() {
+      downloadBlob(JSON.stringify(state, null, 2), `tamilai_backup_${Date.now()}.json`, 'application/json');
+      showToast('Backup பதிவிறக்கப்பட்டது ✓');
+    }
+    function importWorkspace(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.threads) { state = parsed; saveState(); initApp(); closeModal('settingsModal'); showToast('Backup மீட்டெடுக்கப்பட்டது ✓'); }
+        } catch { showToast('தவறான JSON கோப்பு.'); }
+      };
+      r.readAsText(file);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleSidebar(true);
+        document.getElementById('threadSearch').focus();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

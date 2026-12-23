@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>AI A4/A5 படத் தளம்</title>
-  <style id="dynamicPageRule">@page { size: A4 portrait; margin: 0; }</style>
+  <!-- Dynamic @page print rule updated automatically by JS -->
+  <style id="dynamicPagePrintStyle">@page { size: A4 portrait; margin: 0; }</style>
   <style>
     /* =========================================================================
-       1. DESIGN TOKENS — CLEAN APPLE/GEMINI ZERO-CDN PALETTE
+       1. DESIGN TOKENS — CLEAN, CALM, MOBILE-FIRST ZERO-CDN PALETTE
        ========================================================================= */
     :root {
-      --bg-app: #f6f8fb;
+      --bg-app: #f4f6fa;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f5f9;
       --bg-hover: #e2e8f0;
@@ -21,17 +22,21 @@
       --text-muted: #64748b;
 
       --accent: #2563eb;
+      --accent-hover: #1d4ed8;
       --accent-soft: rgba(37, 99, 235, 0.10);
-      --accent-green: #059669;
-      --accent-green-soft: rgba(5, 150, 105, 0.10);
-      --accent-amber: #d97706;
-      --accent-amber-soft: rgba(217, 119, 6, 0.12);
+
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.12);
+
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.13);
+
       --danger: #dc2626;
       --danger-soft: rgba(220, 38, 38, 0.10);
 
       --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
-      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
-      --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.18);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
 
       --r-sm: 8px;
       --r-md: 12px;
@@ -48,7 +53,7 @@
     [data-theme="dark"] {
       --bg-app: #0f172a;
       --bg-surface: #1e293b;
-      --bg-subtle: #283548;
+      --bg-subtle: #273449;
       --bg-hover: #334155;
       --border: #334155;
       --border-strong: #475569;
@@ -56,14 +61,14 @@
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
 
-      --accent-soft: rgba(59, 130, 246, 0.18);
-      --accent-green-soft: rgba(16, 185, 129, 0.18);
-      --accent-amber-soft: rgba(245, 158, 11, 0.18);
-      --danger-soft: rgba(239, 68, 68, 0.18);
+      --accent-soft: rgba(59, 130, 246, 0.20);
+      --green-soft: rgba(16, 185, 129, 0.20);
+      --amber-soft: rgba(245, 158, 11, 0.20);
+      --danger-soft: rgba(239, 68, 68, 0.20);
     }
 
     /* =========================================================================
-       2. RESET & CLICK/TOUCH SAFETY
+       2. RESET, ACCESSIBILITY & CLICK/CURSOR HYGIENE
        ========================================================================= */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -73,7 +78,7 @@
     }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       width: 100%;
       background: var(--bg-app);
       color: var(--text);
@@ -95,15 +100,21 @@
       -webkit-user-select: none !important;
       border: none;
       background: transparent;
-      transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease, transform 0.08s ease;
+      transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
     }
 
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    /* Prevent child SVGs/spans from intercepting clicks or showing text I-beam */
     button > *, button svg, button span {
       pointer-events: none;
     }
 
+    /* 16px prevents automatic zoom on iPhone Safari inputs */
     input, textarea, select {
-      font-size: 16px; /* Prevents iPhone Safari zoom */
+      font-size: 16px;
     }
 
     .ico {
@@ -117,9 +128,10 @@
       stroke-linejoin: round;
     }
     .ico-sm { width: 15px; height: 15px; }
+    .ico-lg { width: 22px; height: 22px; }
 
     /* =========================================================================
-       3. APP SHELL & TOP HEADER
+       3. APP SHELL & STICKY COMPACT HEADER
        ========================================================================= */
     .app-shell {
       min-height: 100dvh;
@@ -150,8 +162,8 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: linear-gradient(135deg, #2563eb, #059669);
       color: #fff;
@@ -180,39 +192,54 @@
     .status-chip {
       font-size: 11.5px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 99px;
-      background: var(--accent-green-soft);
-      color: var(--accent-green);
+      background: var(--green-soft);
+      color: var(--green);
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
       gap: 5px;
     }
-    .status-chip.custom {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-    @media (max-width: 600px) {
+    .status-chip.custom { background: var(--accent-soft); color: var(--accent); }
+    .status-chip.warn { background: var(--amber-soft); color: var(--amber); }
+    @media (max-width: 640px) {
       .status-chip .chip-text { display: none; }
-      .status-chip { padding: 6px 8px; }
+      .status-chip { padding: 7px 8px; }
     }
 
+    /* Non-blocking storage fallback banner */
+    .storage-banner {
+      display: none;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-bottom: 1px solid rgba(217, 119, 6, 0.28);
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .storage-banner.show { display: block; }
+
+    /* =========================================================================
+       4. BUTTONS & FORM PRIMITIVES
+       ========================================================================= */
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       color: var(--text-secondary);
       background: var(--bg-subtle);
+      border: 1px solid transparent;
     }
     .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
 
     .btn-primary {
       min-height: 42px;
-      padding: 0 16px;
+      padding: 0 15px;
       border-radius: var(--r-md);
       background: var(--accent);
       color: #fff;
@@ -224,14 +251,14 @@
       gap: 7px;
       box-shadow: var(--shadow-sm);
     }
-    .btn-primary:hover:not(:disabled) { opacity: 0.93; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-primary:disabled { opacity: 0.55; cursor: not-allowed !important; }
 
     .btn-green {
       min-height: 42px;
-      padding: 0 16px;
+      padding: 0 14px;
       border-radius: var(--r-md);
-      background: var(--accent-green);
+      background: var(--green);
       color: #fff;
       font-size: 13.5px;
       font-weight: 700;
@@ -240,7 +267,8 @@
       justify-content: center;
       gap: 7px;
     }
-    .btn-green:hover:not(:disabled) { opacity: 0.93; }
+    .btn-green:hover:not(:disabled) { opacity: 0.92; }
+    .btn-green:disabled { opacity: 0.55; cursor: not-allowed !important; }
 
     .btn-sec {
       min-height: 40px;
@@ -257,40 +285,92 @@
       gap: 6px;
     }
     .btn-sec:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-sec:disabled { opacity: 0.55; cursor: not-allowed !important; }
 
     .btn-danger {
-      min-height: 38px;
+      min-height: 40px;
       padding: 0 12px;
       border-radius: var(--r-md);
       background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.25);
       color: var(--danger);
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
     }
 
+    .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .inp, .sel, .ta {
+      width: 100%;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 9px 12px;
+      color: var(--text);
+      outline: none;
+      min-width: 0;
+    }
+    .inp, .sel { min-height: 42px; }
+    .ta { min-height: 88px; resize: vertical; line-height: 1.48; }
+    .ta.mono { font-family: var(--mono); font-size: 13px; }
+    .inp:focus, .sel:focus, .ta:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
+
     /* =========================================================================
-       4. MAIN WORKSPACE LAYOUT (STUDIO + SECONDARY BOT MODES)
+       5. PRIMARY WORKSPACE: CONTROL PANEL + A4/A5 PREVIEW SHEETS
        ========================================================================= */
     .workspace {
       flex: 1;
       width: 100%;
-      max-width: 1360px;
+      max-width: 1420px;
       margin: 0 auto;
-      padding: 16px 14px calc(32px + var(--safe-bottom));
+      padding: 16px 14px calc(36px + var(--safe-bottom));
     }
 
     .studio-layout {
       display: grid;
-      grid-template-columns: 410px 1fr;
+      grid-template-columns: minmax(320px, 410px) minmax(0, 1fr);
       gap: 18px;
       align-items: start;
     }
     @media (max-width: 980px) {
-      .studio-layout { grid-template-columns: 1fr; }
+      .studio-layout { grid-template-columns: minmax(0, 1fr); }
     }
 
     .panel {
@@ -301,7 +381,8 @@
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
+      min-width: 0;
     }
 
     .seg-bar {
@@ -329,48 +410,43 @@
       box-shadow: var(--shadow-sm);
     }
 
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label {
-      font-size: 12px;
-      font-weight: 700;
+    /* Collapsible Helper Tip (Google AI Pro / Zero-API Fallback Guide) */
+    .helper-details {
+      background: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-radius: var(--r-md);
+      padding: 9px 12px;
+      font-size: 12.2px;
       color: var(--text-secondary);
+    }
+    .helper-details summary {
+      font-weight: 700;
+      color: var(--accent);
+      cursor: pointer;
+      list-style: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+    }
+    .helper-details summary::-webkit-details-marker { display: none; }
+    .helper-details p {
+      margin-top: 7px;
+      line-height: 1.5;
     }
 
-    .inp, .sel, .ta {
-      width: 100%;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 9px 12px;
-      color: var(--text);
-      outline: none;
-    }
-    .inp, .sel { min-height: 42px; }
-    .ta { min-height: 92px; resize: vertical; line-height: 1.48; }
-    .ta.mono { font-family: var(--mono); font-size: 13px; }
-    .inp:focus, .sel:focus, .ta:focus {
-      background: var(--bg-surface);
-      border-color: var(--accent);
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 460px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    /* Dropzone for Image Upload (OCR / Vision) */
+    /* OCR / Vision Upload Dropzone */
     .dropzone {
       border: 2px dashed var(--border-strong);
       border-radius: var(--r-lg);
-      padding: 16px 12px;
+      padding: 14px 12px;
       text-align: center;
       background: var(--bg-subtle);
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
     .dropzone:hover, .dropzone.dragover {
@@ -380,52 +456,37 @@
     .dropzone strong { font-size: 13.5px; color: var(--text); }
     .dropzone small { font-size: 11.5px; color: var(--text-muted); }
 
-    .upload-thumbs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .upload-thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
     .thumb-box {
       position: relative;
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
       background: var(--bg-subtle);
     }
-    .thumb-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-del {
       position: absolute;
-      top: 3px;
-      right: 3px;
-      width: 20px;
-      height: 20px;
+      top: 2px;
+      right: 2px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       color: #fff;
-      font-size: 12px;
-      line-height: 1;
+      font-size: 13px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     /* Quick Count Selector Buttons */
-    .count-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
+    .count-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .count-pill {
       min-width: 40px;
-      min-height: 36px;
+      min-height: 38px;
       padding: 0 10px;
       border-radius: 9px;
       background: var(--bg-subtle);
@@ -440,31 +501,16 @@
       color: #fff;
     }
     .custom-num {
-      width: 68px;
-      height: 36px;
+      width: 64px;
+      height: 38px;
       border-radius: 9px;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       text-align: center;
       font-weight: 700;
-      font-size: 14px;
       outline: none;
     }
     .custom-num:focus { border-color: var(--accent); background: var(--bg-surface); }
-
-    .check-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
 
     /* Progress Bar */
     .progress-box {
@@ -486,25 +532,20 @@
       color: var(--accent);
     }
     .progress-track {
-      height: 6px;
+      height: 7px;
       width: 100%;
       border-radius: 99px;
       background: rgba(37, 99, 235, 0.16);
       overflow: hidden;
     }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      transition: width 0.25s ease;
-    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease; }
 
-    /* Queue List (Editable Control Cards — NEVER printed on sheets) */
+    /* Editable Queue List */
     .queue-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 360px;
+      max-height: 340px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -522,15 +563,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
     }
-    .q-num {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .q-num { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .q-badge {
       font-size: 10.5px;
       font-weight: 700;
@@ -540,18 +575,20 @@
       color: var(--text-muted);
       border: 1px solid var(--border);
     }
-    .q-badge.generating { background: var(--accent-amber-soft); color: var(--accent-amber); border-color: transparent; }
-    .q-badge.ready { background: var(--accent-green-soft); color: var(--accent-green); border-color: transparent; }
+    .q-badge.generating { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .q-badge.ready { background: var(--green-soft); color: var(--green); border-color: transparent; }
     .q-badge.error { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
-    .q-actions { display: flex; align-items: center; gap: 3px; }
+    .q-actions { display: flex; align-items: center; gap: 4px; }
     .q-mini {
-      width: 26px;
-      height: 26px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
       border-radius: 7px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       color: var(--text-secondary);
       font-size: 12px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -560,32 +597,36 @@
     .q-mini.del:hover { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
     .q-prompt {
       width: 100%;
-      min-height: 46px;
+      min-height: 44px;
       resize: vertical;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--bg-surface);
       padding: 6px 8px;
-      font-size: 12.5px;
+      font-size: 13px;
       line-height: 1.4;
       outline: none;
     }
     .q-prompt:focus { border-color: var(--accent); }
-    .q-err {
-      font-size: 11px;
+    .q-err-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
       color: var(--danger);
-      line-height: 1.3;
+      font-weight: 600;
     }
 
     /* =========================================================================
-       5. RIGHT SIDE: PURE A4 / A5 PRINTABLE SHEETS PREVIEW
-       (STRICTLY NO TITLES, NO HEADERS, NO LABELS, NO SCISSOR ICONS)
+       6. STRICT A4 / A5 PRINTABLE SHEETS PREVIEW (NO OVERFLOW, NO CLIPPING!)
        ========================================================================= */
     .preview-col {
       display: flex;
       flex-direction: column;
       gap: 14px;
       min-width: 0;
+      width: 100%;
     }
 
     .toolbar {
@@ -601,41 +642,41 @@
       gap: 10px;
     }
 
-    .toolbar-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .toolbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .sheets-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 22px;
       width: 100%;
+      min-width: 0;
     }
 
     .sheet-frame-wrap {
       width: 100%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
 
     .sheet-meta {
       width: 100%;
       max-width: 720px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text-muted);
-      padding: 0 4px;
+      padding: 0 2px;
     }
 
+    /* CRITICAL GRID OVERFLOW FIX: minmax(0, 1fr) + min-width/height: 0 */
     .print-sheet {
       width: 100%;
       max-width: 720px;
@@ -644,13 +685,15 @@
       border-radius: 4px;
       box-shadow: var(--shadow-md);
       display: grid;
+      grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows, 3), minmax(0, 1fr));
       overflow: hidden;
       position: relative;
     }
     .print-sheet.a4-portrait { aspect-ratio: 210 / 297; }
     .print-sheet.a4-landscape { aspect-ratio: 297 / 210; max-width: 860px; }
-    .print-sheet.a5-portrait { aspect-ratio: 148 / 210; max-width: 560px; }
-    .print-sheet.a5-landscape { aspect-ratio: 210 / 148; max-width: 760px; }
+    .print-sheet.a5-portrait { aspect-ratio: 148 / 210; max-width: 540px; }
+    .print-sheet.a5-landscape { aspect-ratio: 210 / 148; max-width: 740px; }
 
     .cell {
       position: relative;
@@ -659,12 +702,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 0;
-      min-height: 0;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .cell.selected-cell {
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+    .cell.dragover-cell {
+      background: rgba(37, 99, 235, 0.08) !important;
+      box-shadow: inset 0 0 0 2px var(--accent);
     }
 
-    /* Clean subtle dotted cutting line ONLY — zero scissor icons */
+    /* Subtle dashed cut-lines ONLY — zero scissors icon */
     .print-sheet.with-cutlines .cell {
+      border: 1px dashed #666666;
+    }
+    .print-sheet.low-ink.with-cutlines .cell {
       border: 1px dotted #94a3b8;
     }
 
@@ -672,69 +728,110 @@
       width: 100%;
       height: 100%;
       display: block;
+      min-width: 0;
+      min-height: 0;
     }
     .cell img.fit-contain { object-fit: contain; }
     .cell img.fit-cover { object-fit: cover; }
 
-    /* Empty / Generating / Error slot (shown on screen only; clean blank when printed) */
+    /* On-screen ONLY slot helper (strictly hidden during @media print & PNG export) */
     .slot-empty {
       width: 100%;
       height: 100%;
-      padding: 8px;
+      min-width: 0;
+      min-height: 0;
+      padding: 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       text-align: center;
       background: #f8fafc;
-      color: #64748b;
+      color: #475569;
+      overflow: hidden;
     }
     .slot-num {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       color: #334155;
+      line-height: 1;
     }
     .slot-status {
-      font-size: 11px;
-      line-height: 1.3;
-      max-width: 90%;
+      font-size: 10.5px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      max-width: 100%;
     }
-    .slot-status.err { color: #dc2626; font-weight: 600; }
-    .slot-btn {
-      min-height: 30px;
-      padding: 0 10px;
+
+    /* Compact wrapped error pill inside small grid cell — NEVER overflows! */
+    .err-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
       border-radius: 8px;
+      padding: 4px 6px;
+      max-width: 96%;
+      font-size: 10px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .err-pill strong { font-size: 10.5px; }
+
+    .slot-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      max-width: 100%;
+    }
+    .slot-btn {
+      min-height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
       background: #2563eb;
       color: #fff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+    .slot-btn.sec {
+      background: #e2e8f0;
+      color: #1e293b;
     }
     .slot-btn.retry { background: #dc2626; }
+    .slot-btn.detail { background: #475569; }
 
-    /* Tiny hover overlay on filled cells to regenerate one cell */
+    /* Compact hover controls on filled cells */
     .cell-overlay {
       position: absolute;
       top: 4px;
       right: 4px;
       opacity: 0;
-      transition: opacity 0.15s ease;
+      transition: opacity 0.14s ease;
       display: flex;
-      gap: 4px;
+      gap: 3px;
+      z-index: 3;
     }
-    .cell:hover .cell-overlay { opacity: 1; }
-    @media (max-width: 900px) { .cell-overlay { opacity: 0.85; } }
+    .cell:hover .cell-overlay, .cell.selected-cell .cell-overlay { opacity: 1; }
+    @media (max-width: 900px) { .cell-overlay { opacity: 0.92; } }
     .cell-ovr-btn {
       width: 26px;
       height: 26px;
-      border-radius: 7px;
-      background: rgba(15, 23, 42, 0.75);
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.78);
       color: #fff;
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 700;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
+    .cell-ovr-btn.del { background: rgba(220, 38, 38, 0.88); }
 
     .spinner {
       width: 20px;
@@ -747,14 +844,14 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* =========================================================================
-       6. SECONDARY DRAWER FOR THE 4 EXISTING TAMIL AI BOT MODES
+       7. SECONDARY DRAWER FOR THE 4 EXISTING TAMIL AI BOT MODES
        ========================================================================= */
     .drawer-backdrop {
       display: none;
       pointer-events: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       backdrop-filter: blur(2px);
       z-index: 80;
     }
@@ -765,13 +862,13 @@
       top: 0;
       right: 0;
       bottom: 0;
-      width: 92vw;
-      max-width: 320px;
+      width: 90vw;
+      max-width: 310px;
       background: var(--bg-surface);
       border-left: 1px solid var(--border);
       box-shadow: var(--shadow-lg);
       z-index: 90;
-      transform: translateX(105%);
+      transform: translateX(106%);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
@@ -787,12 +884,7 @@
       justify-content: space-between;
       font-weight: 800;
     }
-    .drawer-nav {
-      padding: 12px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .drawer-nav { padding: 12px 0; display: flex; flex-direction: column; gap: 6px; }
     .dnav-btn {
       width: 100%;
       min-height: 46px;
@@ -809,27 +901,19 @@
     .dnav-btn:hover { background: var(--bg-subtle); color: var(--text); }
     .dnav-btn.active { background: var(--accent-soft); color: var(--accent); }
 
-    .bot-view {
-      display: none;
-      max-width: 820px;
-      margin: 0 auto;
-    }
+    .bot-view { display: none; max-width: 820px; margin: 0 auto; }
     .bot-view.active { display: block; }
 
-    .chat-list {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .chat-list { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
     .msg-user {
       align-self: flex-end;
-      max-width: 86%;
+      max-width: 88%;
       background: var(--accent);
       color: #fff;
       padding: 10px 14px;
       border-radius: 16px 16px 4px 16px;
       white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
     .msg-ai {
       background: var(--bg-surface);
@@ -837,6 +921,7 @@
       border-radius: var(--r-lg);
       padding: 16px;
       box-shadow: var(--shadow-sm);
+      overflow-wrap: anywhere;
     }
     .msg-actions {
       display: flex;
@@ -859,50 +944,43 @@
       font-size: 12.5px;
       margin: 8px 0;
     }
-    .lang-row {
-      display: grid;
-      grid-template-columns: 1fr 44px 1fr;
-      gap: 8px;
-      align-items: center;
-    }
+    .lang-row { display: grid; grid-template-columns: 1fr 44px 1fr; gap: 8px; align-items: center; }
     .swap-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--bg-subtle); border: 1px solid var(--border);
+      color: var(--accent); font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
     }
 
     /* =========================================================================
-       7. MODAL & TOAST
+       8. MODALS (SETTINGS, ERROR DIAGNOSTICS, LIVE CANVAS, CONFIRM) & TOAST
        ========================================================================= */
     .modal-overlay {
       display: none;
       pointer-events: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.56);
       backdrop-filter: blur(3px);
       z-index: 110;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
     .modal-overlay.open { display: flex; pointer-events: auto; }
     .modal-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 560px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--r-xl);
       box-shadow: var(--shadow-lg);
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 90dvh;
     }
+    .modal-card.wide { max-width: 920px; height: 82dvh; }
     .modal-head {
       padding: 14px 18px;
       border-bottom: 1px solid var(--border);
@@ -911,22 +989,61 @@
       justify-content: space-between;
       font-size: 16px;
       font-weight: 800;
+      gap: 10px;
     }
     .modal-body {
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      max-height: 75dvh;
+      gap: 13px;
       overflow-y: auto;
+      flex: 1;
     }
     .modal-foot {
       padding: 12px 18px;
       border-top: 1px solid var(--border);
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
     }
+
+    .diag-pre {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .diag-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--amber-soft);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .test-status {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.45;
+      display: none;
+    }
+    .test-status.show { display: block; }
+    .test-status.ok { background: var(--green-soft); color: var(--green); }
+    .test-status.err { background: var(--danger-soft); color: var(--danger); }
+    .test-status.warn { background: var(--amber-soft); color: var(--amber); }
 
     .toast {
       position: fixed;
@@ -935,24 +1052,24 @@
       transform: translateX(-50%) translateY(14px);
       background: #0f172a;
       color: #fff;
-      padding: 9px 16px;
+      padding: 10px 18px;
       border-radius: 99px;
-      font-size: 12.5px;
+      font-size: 12.8px;
       font-weight: 700;
       box-shadow: var(--shadow-md);
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
       z-index: 200;
-      white-space: nowrap;
       max-width: 92vw;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* =========================================================================
-       8. EXACT A4 / A5 PRINT ENGINE (ZERO TITLES, ZERO BORDERS, ZERO BLANK PAGES)
+       9. EXACT A4 / A5 PRINT ENGINE (STRICTLY ZERO TITLES, ZERO NUMBERS, ZERO UI)
        ========================================================================= */
     #printRoot { display: none; }
 
@@ -965,7 +1082,7 @@
         print-color-adjust: exact !important;
       }
       .app-shell, .drawer-backdrop, .bot-drawer, .modal-overlay, .toast,
-      .cell-overlay, .slot-empty {
+      .no-print, .cell-overlay, .slot-empty, .storage-banner {
         display: none !important;
       }
       #printRoot {
@@ -981,12 +1098,14 @@
         box-sizing: border-box !important;
         margin: 0 !important;
         border: none !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
         page-break-after: always;
         break-after: page;
       }
       .exact-print-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
       .exact-print-cell {
         overflow: hidden !important;
@@ -998,6 +1117,9 @@
         min-height: 0 !important;
       }
       .exact-print-page.with-cutlines .exact-print-cell {
+        border: 1px dashed #666666 !important;
+      }
+      .exact-print-page.low-ink.with-cutlines .exact-print-cell {
         border: 1px dotted #94a3b8 !important;
       }
       .exact-print-cell img {
@@ -1019,10 +1141,13 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- =================================================================== -->
-    <!-- COMPACT TOP BAR                                                     -->
-    <!-- =================================================================== -->
-    <header class="top-bar">
+    <!-- NON-BLOCKING STORAGE FALLBACK BANNER -->
+    <div id="storageBanner" class="storage-banner no-print">
+      உலாவி சேமிப்பு தடுக்கப்பட்டுள்ளது (Private Mode / Sandbox). இந்தப் பதிவில் தரவுகள் தற்காலிக நினைவகத்தில் மட்டுமே சேமிக்கப்படும் — JSON Backup எடுத்துக்கொள்ளவும்.
+    </div>
+
+    <!-- COMPACT STICKY HEADER -->
+    <header class="top-bar no-print">
       <div class="brand-group">
         <div class="brand-mark" aria-hidden="true">
           <svg class="ico" viewBox="0 0 24 24" style="stroke:#fff;">
@@ -1035,7 +1160,7 @@
       <div class="top-actions">
         <span id="apiStatusChip" class="status-chip">
           <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
-          <span class="chip-text">Canvas AI தயார்</span>
+          <span class="chip-text">Canvas AI</span>
         </span>
         <button type="button" class="icon-btn" onclick="openSettings()" title="அமைப்புகள்" aria-label="அமைப்புகள்">
           <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.09a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.09a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -1046,15 +1171,12 @@
       </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- MAIN WORKSPACE                                                      -->
-    <!-- =================================================================== -->
+    <!-- MAIN WORKSPACE -->
     <main class="workspace">
-      <!-- PRIMARY VIEW: PURE AI A4 / A5 IMAGE & POEM STUDIO -->
+      <!-- PRIMARY VIEW: AI A4 / A5 IMAGE & POEM STUDIO -->
       <section id="view-studio" class="studio-layout">
-        <!-- LEFT CONTROL PANEL (HIDDEN ON PRINT) -->
-        <div class="panel">
-          <!-- Two Clean Sub-Modes -->
+        <!-- LEFT CONTROL PANEL (NO-PRINT) -->
+        <div class="panel no-print">
           <div class="seg-bar">
             <button type="button" id="subItemBtn" class="active" onclick="switchSubMode('item')">
               <span>பட விவரங்கள்</span>
@@ -1064,13 +1186,23 @@
             </button>
           </div>
 
-          <!-- OPTION B: PROMINENT IMAGE UPLOAD FOR OCR / VISION EXTRACTION -->
+          <!-- COLLAPSIBLE ZERO-API / GOOGLE AI PRO FALLBACK GUIDE -->
+          <details class="helper-details">
+            <summary>
+              <span>HTTP 403 / API Billing தடையா? மாற்று வழி</span>
+              <span>▾</span>
+            </summary>
+            <p>
+              உங்கள் Google AI Pro சந்தா Gemini செயலியில் நேரடியாகப் படங்கள் உருவாக்க உதவும்; ஆனால் தனி API Key-க்கு Billing தேவைப்படலாம்.
+              <strong>எளிய வழி:</strong> Gemini செயலியில் படங்களை உருவாக்கிப் பதிவிறக்கி/Copy செய்து, இங்கே <strong>«பல படங்கள் ஏற்று»</strong> அல்லது கட்டத்தைத் தேர்ந்தெடுத்து <strong>Ctrl+V</strong> மூலம் ஒட்டி உடனே A4/A5 தாளில் அச்சிடலாம்!
+            </p>
+          </details>
+
+          <!-- IMAGE UPLOAD FOR OCR / VISION EXTRACTION -->
           <div class="field">
-            <label>
-              <span id="uploadLabel">பட விவர இமேஜ் அப்லோட் (OCR / Vision)</span>
-            </label>
+            <label><span id="uploadLabel">பட விவர இமேஜ் அப்லோட் (OCR / Vision)</span></label>
             <div id="ocrDropzone" class="dropzone" onclick="document.getElementById('ocrFileInput').click()">
-              <svg class="ico" viewBox="0 0 24 24" style="width:24px;height:24px;color:var(--accent);">
+              <svg class="ico ico-lg" viewBox="0 0 24 24" style="color:var(--accent);">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
               <strong>இமேஜ் அப்லோட் செய் / புகைப்படம் எடு</strong>
@@ -1084,16 +1216,21 @@
             </button>
           </div>
 
-          <!-- OPTION A: DIRECT TEXT ENTRY -->
+          <!-- DIRECT TEXT ENTRY -->
           <div class="field">
-            <label for="directInput" id="directLabel">நேரடி விவரம் உள்ளீடு</label>
-            <textarea id="directInput" class="ta" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="ஒவ்வொரு வரியிலும் அல்லது காற்புள்ளியால் பிரித்துப் பட விவரங்களை எழுதுங்கள்..."></textarea>
-            <button type="button" class="btn-sec" style="width:100%;" onclick="addFromText()">
-              <span>பட்டியலில் சேர்</span>
-            </button>
+            <label for="directInput" id="directLabel">நேரடி பட விவரங்கள் (வரிக்கு ஒன்று)</label>
+            <textarea id="directInput" class="ta" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="மர மேசை, பள்ளி நாற்காலி, தண்ணீர் போத்தல்..."></textarea>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn-sec" style="flex:1;" onclick="addFromText()">
+                <span>பட்டியலில் சேர்</span>
+              </button>
+              <button type="button" class="icon-btn" id="micBtn" onclick="toggleVoiceInput()" title="குரல் உள்ளீடு" aria-label="குரல் உள்ளீடு">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+            </div>
           </div>
 
-          <!-- AI STYLE & STRICT A4/A5 PAGE CONTROLS -->
+          <!-- PAPER SIZE & ORIENTATION -->
           <div class="grid-2">
             <div class="field">
               <label for="pageSizeSel">பக்க அளவு</label>
@@ -1111,8 +1248,12 @@
             </div>
           </div>
 
+          <!-- IMAGES PER PAGE + OPTIONAL MANUAL COLS × ROWS -->
           <div class="field">
-            <label>ஒரு பக்கத்தில் படங்கள்</label>
+            <label>
+              <span>ஒரு பக்கத்தில் படங்கள்</span>
+              <span style="font-size:11px; color:var(--text-muted);" id="gridHintLabel">3 × 3</span>
+            </label>
             <div class="count-pills" id="countPills">
               <button type="button" class="count-pill" data-n="1" onclick="setPerPage(1)"><span>1</span></button>
               <button type="button" class="count-pill" data-n="2" onclick="setPerPage(2)"><span>2</span></button>
@@ -1120,7 +1261,7 @@
               <button type="button" class="count-pill" data-n="6" onclick="setPerPage(6)"><span>6</span></button>
               <button type="button" class="count-pill active" data-n="9" onclick="setPerPage(9)"><span>9</span></button>
               <button type="button" class="count-pill" data-n="12" onclick="setPerPage(12)"><span>12</span></button>
-              <input id="customPerPage" class="custom-num" type="number" min="1" max="16" value="9" aria-label="விருப்ப எண்ணிக்கை" onchange="setPerPage(this.value)" />
+              <input id="customPerPage" class="custom-num" type="number" min="1" max="16" value="9" aria-label="விருப்ப எண்" onchange="setPerPage(this.value)" />
             </div>
           </div>
 
@@ -1128,12 +1269,14 @@
             <div class="field">
               <label for="aiStyleSel">AI பாணி</label>
               <select id="aiStyleSel" class="sel" onchange="savePrefs()">
-                <option value="color" selected>வண்ணப் படம் (Color)</option>
+                <option value="textbook" selected>சுத்தமான பாடப்புத்தக ஓவியம்</option>
+                <option value="realistic">உண்மையான புகைப்படம் (Photo)</option>
+                <option value="watercolor">கதைப் புத்தக நீர் வண்ணம்</option>
                 <option value="coloring">வண்ணம் தீட்டும் படம் (B&amp;W)</option>
               </select>
             </div>
             <div class="field">
-              <label for="marginSel">பக்க ஓரம்</label>
+              <label for="marginSel">பக்க ஓரம் (Margin)</label>
               <select id="marginSel" class="sel" onchange="onPageSettingChange()">
                 <option value="2mm" selected>சிறிய ஓரம் (2mm)</option>
                 <option value="5mm">நடுத்தரம் (5mm)</option>
@@ -1150,17 +1293,40 @@
                 <option value="cover">முழு நிரப்பு (Cover)</option>
               </select>
             </div>
-            <label class="check-row" style="align-self:end; min-height:42px;">
-              <span>வெட்டுக் கோடு</span>
+            <div class="field">
+              <label for="manualGridSel">கட்டம் (Cols × Rows)</label>
+              <select id="manualGridSel" class="sel" onchange="onPageSettingChange()">
+                <option value="auto" selected>தானியங்கி (Auto)</option>
+                <option value="1x1">1 × 1</option>
+                <option value="1x2">1 × 2</option>
+                <option value="2x1">2 × 1</option>
+                <option value="2x2">2 × 2</option>
+                <option value="2x3">2 × 3</option>
+                <option value="3x2">3 × 2</option>
+                <option value="3x3">3 × 3</option>
+                <option value="3x4">3 × 4</option>
+                <option value="4x3">4 × 3</option>
+                <option value="4x4">4 × 4</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <label class="check-row">
+              <span>வெட்டுக் கோடு (Dashed)</span>
               <input id="cutLineChk" type="checkbox" checked onchange="onPageSettingChange()" />
+            </label>
+            <label class="check-row">
+              <span>குறைந்த மை (Low-Ink)</span>
+              <input id="lowInkChk" type="checkbox" onchange="onPageSettingChange()" />
             </label>
           </div>
 
-          <!-- BATCH GENERATE & PROGRESS -->
+          <!-- BATCH GENERATE & STOP -->
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button type="button" id="genAllBtn" class="btn-primary" style="flex:1;" onclick="startBatchGenerate(false)">
               <svg class="ico ico-sm" viewBox="0 0 24 24" style="stroke:#fff;"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
-              <span>அனைத்தும் AI உருவாக்கு</span>
+              <span>அனைத்தையும் உருவாக்கு</span>
             </button>
             <button type="button" id="stopBtn" class="btn-danger" style="display:none;" onclick="stopBatch()">
               <span>நிறுத்து</span>
@@ -1169,19 +1335,19 @@
 
           <div id="progressBox" class="progress-box">
             <div class="progress-top">
-              <span id="progressText">உருவாகிறது: 0 / 0</span>
+              <span id="progressText">உருவாக்கப்படுகிறது: 0 / 0</span>
               <span id="progressPct">0%</span>
             </div>
             <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
           </div>
 
-          <!-- EDITABLE QUEUE LIST (CONTROL PANEL ONLY — NEVER PRINTED) -->
+          <!-- QUEUE LIST (CONTROL PANEL ONLY) -->
           <div class="field">
             <label>
               <span id="queueTitleLabel">பட்டியல் (0)</span>
-              <span style="display:flex; gap:6px;">
-                <button type="button" class="q-mini" style="width:auto; padding:0 8px; font-size:11px;" onclick="startBatchGenerate(true)"><span>பிழை மீண்டும்</span></button>
-                <button type="button" class="q-mini del" style="width:auto; padding:0 8px; font-size:11px;" onclick="clearCurrentQueue()"><span>அனைத்தும் அழி</span></button>
+              <span style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button type="button" class="q-mini" onclick="startBatchGenerate(true)"><span>தோல்வியானவை மீண்டும்</span></button>
+                <button type="button" class="q-mini del" onclick="confirmClearQueue()"><span>அனைத்தும் அழி</span></button>
               </span>
             </label>
             <div id="queueList" class="queue-list"></div>
@@ -1190,21 +1356,28 @@
 
         <!-- RIGHT SIDE: STRICT PURE A4 / A5 SHEETS PREVIEW -->
         <div class="preview-col">
-          <div class="toolbar">
+          <div class="toolbar no-print">
             <div class="toolbar-group">
               <strong style="font-size:14px;" id="sheetSummary">A4 செங்குத்து · 3×3 (9/பக்கம்)</strong>
             </div>
             <div class="toolbar-group">
+              <button type="button" class="btn-sec" onclick="triggerBatchImageUpload()">
+                <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>பல படங்கள் ஏற்று</span>
+              </button>
               <button type="button" class="btn-sec" onclick="exportAllPagesPng()">
                 <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 <span>PNG பதிவிறக்கம்</span>
               </button>
               <button type="button" class="btn-primary" style="min-height:40px;" onclick="printAllSheets()">
                 <svg class="ico ico-sm" viewBox="0 0 24 24" style="stroke:#fff;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-                <span>A4/A5 அச்சு / PDF</span>
+                <span>A4/A5 அச்சு</span>
               </button>
             </div>
           </div>
+
+          <input id="batchUploadInput" type="file" accept="image/*" multiple hidden onchange="handleBatchImageUpload(this.files)" />
+          <input id="singleCellUploadInput" type="file" accept="image/*" hidden onchange="handleSingleCellUpload(this.files)" />
 
           <div id="sheetsContainer" class="sheets-stack"></div>
         </div>
@@ -1225,7 +1398,10 @@
             <div class="field"><label>பெறுநர்</label><input id="offTo" class="inp" type="text" autocomplete="off" /></div>
           </div>
           <div class="field"><label>விவரம்</label><textarea id="offDetails" class="ta" autocomplete="off"></textarea></div>
-          <div style="display:flex; justify-content:flex-end;"><button type="button" class="btn-primary" onclick="submitBotForm('office')"><span>உருவாக்கு</span></button></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-sec" onclick="clearBotChat('office')"><span>அழி</span></button>
+            <button type="button" class="btn-primary" onclick="submitBotForm('office')"><span>உருவாக்கு</span></button>
+          </div>
         </div>
         <div id="chat-office" class="chat-list"></div>
       </section>
@@ -1239,7 +1415,10 @@
           </div>
           <div class="field"><label>தலைப்பு</label><input id="cntTopic" class="inp" type="text" autocomplete="off" /></div>
           <div class="field"><label>கூடுதல் விவரம்</label><textarea id="cntDetails" class="ta" autocomplete="off"></textarea></div>
-          <div style="display:flex; justify-content:flex-end;"><button type="button" class="btn-primary" onclick="submitBotForm('content')"><span>உருவாக்கு</span></button></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-sec" onclick="clearBotChat('content')"><span>அழி</span></button>
+            <button type="button" class="btn-primary" onclick="submitBotForm('content')"><span>உருவாக்கு</span></button>
+          </div>
         </div>
         <div id="chat-content" class="chat-list"></div>
       </section>
@@ -1254,7 +1433,10 @@
           </div>
           <div class="field"><label>செயல்</label><select id="lngTask" class="sel"><option>மொழிபெயர்</option><option>இலக்கணத் திருத்தம்</option><option>பேச்சுப் பயிற்சி</option></select></div>
           <div class="field"><label>உரை</label><textarea id="lngText" class="ta" autocomplete="off"></textarea></div>
-          <div style="display:flex; justify-content:flex-end;"><button type="button" class="btn-primary" onclick="submitBotForm('language')"><span>செயல்படுத்து</span></button></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-sec" onclick="clearBotChat('language')"><span>அழி</span></button>
+            <button type="button" class="btn-primary" onclick="submitBotForm('language')"><span>செயல்படுத்து</span></button>
+          </div>
         </div>
         <div id="chat-language" class="chat-list"></div>
       </section>
@@ -1267,7 +1449,10 @@
             <div class="field"><label>செயல்</label><select id="codTask" class="sel"><option>புதிய கோட்</option><option>பிழை திருத்து</option><option>விளக்கு</option></select></div>
           </div>
           <div class="field"><label>விவரம் / கோட்</label><textarea id="codText" class="ta mono" autocomplete="off" spellcheck="false"></textarea></div>
-          <div style="display:flex; justify-content:flex-end;"><button type="button" class="btn-primary" onclick="submitBotForm('coding')"><span>உருவாக்கு</span></button></div>
+          <div style="display:flex; justify-content:flex-end; gap:8px;">
+            <button type="button" class="btn-sec" onclick="clearBotChat('coding')"><span>அழி</span></button>
+            <button type="button" class="btn-primary" onclick="submitBotForm('coding')"><span>உருவாக்கு</span></button>
+          </div>
         </div>
         <div id="chat-coding" class="chat-list"></div>
       </section>
@@ -1275,8 +1460,8 @@
   </div>
 
   <!-- SECONDARY BOT DRAWER -->
-  <div id="drawerBackdrop" class="drawer-backdrop" onclick="toggleBotDrawer(false)"></div>
-  <aside id="botDrawer" class="bot-drawer" aria-label="கருவிகள்">
+  <div id="drawerBackdrop" class="drawer-backdrop no-print" onclick="toggleBotDrawer(false)"></div>
+  <aside id="botDrawer" class="bot-drawer no-print" aria-label="AI கருவிகள்">
     <div class="drawer-head">
       <span>AI கருவிகள்</span>
       <button type="button" class="icon-btn" onclick="toggleBotDrawer(false)" aria-label="மூடு">✕</button>
@@ -1288,48 +1473,76 @@
       </button>
       <button type="button" class="dnav-btn" data-view="office" onclick="switchAppView('office')">
         <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
-        <span>அலுவலகம்</span>
+        <span>அலுவலகப் பணிகள்</span>
       </button>
       <button type="button" class="dnav-btn" data-view="content" onclick="switchAppView('content')">
         <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>
-        <span>உள்ளடக்கம்</span>
+        <span>உள்ளடக்க உருவாக்கம்</span>
       </button>
       <button type="button" class="dnav-btn" data-view="language" onclick="switchAppView('language')">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
-        <span>மொழி</span>
+        <span>மொழி &amp; மொழிபெயர்ப்பு</span>
       </button>
       <button type="button" class="dnav-btn" data-view="coding" onclick="switchAppView('coding')">
         <svg class="ico" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
-        <span>கோடிங்</span>
+        <span>கோடிங் உதவி</span>
       </button>
+    </div>
+    <div style="margin-top:auto; padding:12px 0; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:8px;">
+      <button type="button" class="btn-sec" onclick="toggleTheme(); toggleBotDrawer(false);">
+        <span>ஒளி / இருண்ட பயன்முறை</span>
+      </button>
+      <button type="button" class="btn-sec" onclick="exportProjectBackup()">
+        <span>JSON Backup பதிவிறக்கம்</span>
+      </button>
+      <button type="button" class="btn-sec" onclick="document.getElementById('importBackupInput').click()">
+        <span>JSON Backup மீட்டெடு</span>
+      </button>
+      <input id="importBackupInput" type="file" accept=".json,application/json" hidden onchange="importProjectBackup(this.files)" />
     </div>
   </aside>
 
-  <!-- SETTINGS MODAL -->
-  <div id="settingsModal" class="modal-overlay" onclick="if(event.target===this) closeSettings()">
+  <!-- SETTINGS & MODEL AUTO-DETECT MODAL -->
+  <div id="settingsModal" class="modal-overlay no-print" onclick="if(event.target===this) closeSettings()">
     <div class="modal-card">
       <div class="modal-head">
-        <span>அமைப்புகள்</span>
+        <span>அமைப்புகள் &amp; AI மாடல்கள்</span>
         <button type="button" class="icon-btn" onclick="closeSettings()" aria-label="மூடு">✕</button>
       </div>
       <div class="modal-body">
         <div class="field">
-          <label for="setApiKey">Gemini API Key (விருப்பத்திற்குரியது)</label>
+          <label for="setApiKey">Gemini API Key</label>
           <div style="display:flex; gap:6px;">
-            <input id="setApiKey" class="inp" type="password" autocomplete="off" placeholder="AIzaSy... (Canvas-இல் வெறுமையாக விடலாம்)" style="flex:1;" />
-            <button type="button" class="btn-sec" onclick="toggleApiVisibility()" aria-label="காட்டு/மறை"><span>காட்டு</span></button>
+            <input id="setApiKey" class="inp" type="password" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="AIzaSy... (Canvas-இல் வெறுமையாக விடலாம்)" oninput="checkKeyWarning()" style="flex:1;" />
+            <button type="button" class="btn-sec" id="toggleKeyBtn" onclick="toggleApiVisibility()"><span>காட்டு</span></button>
           </div>
-          <small style="font-size:11.5px; color:var(--text-muted);">
-            Canvas-இல் இயங்கும்போது API Key தானாகவே இணைக்கப்படும். GitHub Pages / தனி உலாவியில் பயன்படுத்த மட்டும் உங்கள் Key-ஐ இங்கே சேர்க்கவும்.
-          </small>
+          <small id="keyWarnLabel" style="font-size:11.5px; color:var(--amber); display:none;"></small>
         </div>
+
+        <button type="button" id="testKeyBtn" class="btn-green" onclick="testAndDetectModels()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" style="stroke:#fff;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>API Key &amp; மாடல்களைச் சோதி (Auto-Detect)</span>
+        </button>
+
+        <div id="testStatusBox" class="test-status"></div>
+
         <div class="field">
-          <label>AI பட மாடல் குறிப்பு</label>
-          <div style="font-size:12.5px; color:var(--text-secondary); background:var(--bg-subtle); padding:10px 12px; border-radius:10px;">
-            பட உருவாக்கம்: <code>gemini-3.1-flash-lite-image</code><br/>
-            உரை &amp; Vision OCR: <code>gemini-3-flash-preview</code>
-          </div>
+          <label for="setImgModel">பட உருவாக்க மாடல் (Image Model)</label>
+          <select id="setImgModel" class="sel"></select>
+          <input id="setImgModelCustom" class="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="அல்லது விருப்ப மாடல் பெயர் (உதா: imagen-3.0-generate-002)" />
         </div>
+
+        <div class="field">
+          <label for="setTxtModel">உரை / Vision மாடல் (Text / OCR Model)</label>
+          <select id="setTxtModel" class="sel"></select>
+          <input id="setTxtModelCustom" class="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="அல்லது விருப்ப மாடல் பெயர் (உதா: gemini-2.5-flash)" />
+        </div>
+
+        <div class="field">
+          <label for="setDelayMs">வரிசை இடைவெளி (Queue Delay ms)</label>
+          <input id="setDelayMs" class="inp" type="number" min="200" max="5000" step="100" value="800" />
+        </div>
+
         <label class="check-row">
           <span>இருண்ட பயன்முறை (Dark Mode)</span>
           <input id="setDarkChk" type="checkbox" onchange="toggleTheme()" />
@@ -1342,55 +1555,135 @@
     </div>
   </div>
 
+  <!-- FULL UNTRUNCATED ERROR DIAGNOSTIC MODAL -->
+  <div id="errorModal" class="modal-overlay no-print" onclick="if(event.target===this) closeErrorModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="errModalTitle">பிழை விவரம்</span>
+        <button type="button" class="icon-btn" onclick="closeErrorModal()" aria-label="மூடு">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="diag-box" id="errDiagnosis"></div>
+        <div class="field">
+          <label>முயற்சிக்கப்பட்ட மாடல்கள் (Fallback Chain)</label>
+          <div id="errModelsTried" style="font-family:var(--mono); font-size:12px; color:var(--text-secondary); background:var(--bg-subtle); padding:8px 10px; border-radius:8px; overflow-wrap:anywhere;"></div>
+        </div>
+        <div class="field">
+          <label>முழுப் பிழைச் செய்தி (Raw JSON)</label>
+          <pre id="errRawJson" class="diag-pre"></pre>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sec" onclick="copyErrorDetails()"><span>பிழையை நகலெடு</span></button>
+        <button type="button" class="btn-primary" onclick="closeErrorModal()"><span>சரி</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM CLEAR MODAL -->
+  <div id="confirmModal" class="modal-overlay no-print" onclick="if(event.target===this) closeConfirm()">
+    <div class="modal-card" style="max-width:400px;">
+      <div class="modal-head"><span>உறுதிப்படுத்தல்</span></div>
+      <div class="modal-body"><p id="confirmText" style="font-size:14px;"></p></div>
+      <div class="modal-foot">
+        <button type="button" class="btn-sec" onclick="closeConfirm()"><span>ரத்து</span></button>
+        <button type="button" class="btn-danger" id="confirmOkBtn"><span>ஆம், அழி</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE CODE CANVAS PREVIEW (FOR CODING BOT MODE) -->
+  <div id="canvasModal" class="modal-overlay no-print" onclick="if(event.target===this) closeCanvasModal()">
+    <div class="modal-card wide">
+      <div class="modal-head">
+        <span>நேரடி Preview</span>
+        <button type="button" class="icon-btn" onclick="closeCanvasModal()" aria-label="மூடு">✕</button>
+      </div>
+      <div class="modal-body" style="padding:0;">
+        <iframe id="canvasFrame" style="width:100%; height:100%; border:none; background:#fff;" sandbox="allow-scripts allow-forms"></iframe>
+      </div>
+    </div>
+  </div>
+
   <div id="printRoot"></div>
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast no-print"></div>
 
   <script>
     /* =========================================================================
-       1. CONSTANTS, MODELS & SAFE STORAGE (INDEXEDDB + LOCALSTORAGE PREFS)
+       1. CONSTANTS, DEFAULT FALLBACK CHAINS & SAFE IN-MEMORY STORAGE
        ========================================================================= */
-    const PREFS_KEY = 'ai_a4a5_studio_prefs_v1';
-    const DB_NAME = 'ai_a4a5_studio_db';
-    const DB_STORE = 'studio_state';
+    const PREFS_KEY = 'ai_a4a5_hardened_prefs_v2';
+    const DB_NAME = 'ai_a4a5_hardened_db';
+    const DB_STORE = 'state_v2';
 
-    const TEXT_MODEL = 'gemini-3-flash-preview';
-    const IMAGE_MODEL = 'gemini-3.1-flash-lite-image';
+    const DEFAULT_IMG_MODELS = [
+      'gemini-3.1-flash-lite-image',
+      'gemini-3.1-flash-image',
+      'gemini-2.5-flash-image-preview',
+      'gemini-2.0-flash-exp-image-generation',
+      'imagen-3.0-generate-002'
+    ];
+    const DEFAULT_TXT_MODELS = [
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'gemini-1.5-flash'
+    ];
 
-    const CLEAN_NEGATIVE_PROMPT =
-      'Pure visual illustration only. Strictly NO text, NO words, NO titles, NO headings, NO labels, NO letters, NO numbers, NO signatures, NO watermarks, NO frames, NO borders inside the image.';
+    const STRICT_CLEAN_IMAGE_RULES =
+      'Pure visual image only. Strictly NO text, NO words, NO labels, NO letters, NO numbers, NO captions, NO titles, NO watermark, NO borders, NO frames inside the image. Clean, clear composition suitable for Grade 2 school print.';
 
+    let storageDegraded = false;
+    let idbHandle = null;
     let prefs = loadPrefs();
     let appState = {
       subMode: 'item', // 'item' | 'poem'
-      itemQueue: [],   // { id, prompt, note, imageData, status, error }
-      poemQueue: [],   // { id, prompt, note, imageData, status, error }
-      ocrUploads: [],  // temporary in-memory [{ dataUrl, mimeType }]
+      itemQueue: [],   // { id, prompt, note, imageData, status, errorShort, errorFull, errorCode, modelsTried }
+      poemQueue: [],
+      ocrUploads: [],  // [{ dataUrl, mimeType }]
+      selectedCellIdx: -1,
       chats: { office: [], content: [], language: [], coding: [] }
     };
 
     let activeView = 'studio';
     let batchRunning = false;
+    let activeAbortCtrl = null;
     let batchStopFlag = false;
-    let idbHandle = null;
+    let uploadTargetIdx = -1;
+    let lastErrorCopyText = '';
+    let recognition = null;
+    let isListening = false;
+
+    function markStorageDegraded() {
+      if (!storageDegraded) {
+        storageDegraded = true;
+        document.getElementById('storageBanner').classList.add('show');
+      }
+    }
 
     function loadPrefs() {
       const def = {
         theme: 'light',
         apiKey: '',
-        item: { pageSize: 'A4', orientation: 'portrait', perPage: 9, margin: '2mm', fit: 'contain', cutLine: true, style: 'color' },
-        poem: { pageSize: 'A4', orientation: 'portrait', perPage: 2, margin: '2mm', fit: 'cover', cutLine: true, style: 'color' }
+        imgModel: '',
+        txtModel: '',
+        detectedImgModels: [],
+        detectedTxtModels: [],
+        queueDelayMs: 800,
+        item: { pageSize: 'A4', orientation: 'portrait', perPage: 9, manualGrid: 'auto', margin: '2mm', fit: 'contain', cutLine: true, lowInk: false, style: 'textbook' },
+        poem: { pageSize: 'A4', orientation: 'portrait', perPage: 2, manualGrid: 'auto', margin: '2mm', fit: 'cover', cutLine: true, lowInk: false, style: 'watercolor' }
       };
       try {
         const raw = localStorage.getItem(PREFS_KEY);
         if (!raw) return def;
-        const parsed = JSON.parse(raw);
+        const p = JSON.parse(raw);
         return {
-          ...def,
-          ...parsed,
-          item: { ...def.item, ...(parsed.item || {}) },
-          poem: { ...def.poem, ...(parsed.poem || {}) }
+          ...def, ...p,
+          item: { ...def.item, ...(p.item || {}) },
+          poem: { ...def.poem, ...(p.poem || {}) }
         };
       } catch {
+        markStorageDegraded();
         return def;
       }
     }
@@ -1399,17 +1692,19 @@
       const sm = appState.subMode;
       prefs[sm].pageSize = document.getElementById('pageSizeSel').value;
       prefs[sm].orientation = document.getElementById('orientationSel').value;
+      prefs[sm].manualGrid = document.getElementById('manualGridSel').value;
       prefs[sm].margin = document.getElementById('marginSel').value;
       prefs[sm].fit = document.getElementById('fitSel').value;
       prefs[sm].cutLine = document.getElementById('cutLineChk').checked;
+      prefs[sm].lowInk = document.getElementById('lowInkChk').checked;
       prefs[sm].style = document.getElementById('aiStyleSel').value;
-      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { markStorageDegraded(); }
       updateApiChip();
     }
 
     function openDb() {
       return new Promise((resolve) => {
-        if (!window.indexedDB) return resolve(null);
+        if (!window.indexedDB) { markStorageDegraded(); return resolve(null); }
         try {
           const req = indexedDB.open(DB_NAME, 1);
           req.onupgradeneeded = (e) => {
@@ -1417,8 +1712,9 @@
             if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
           };
           req.onsuccess = (e) => { idbHandle = e.target.result; resolve(idbHandle); };
-          req.onerror = () => resolve(null);
+          req.onerror = () => { markStorageDegraded(); resolve(null); };
         } catch {
+          markStorageDegraded();
           resolve(null);
         }
       });
@@ -1434,7 +1730,9 @@
           poemQueue: appState.poemQueue,
           chats: appState.chats
         }, 'main');
-      } catch {}
+      } catch {
+        markStorageDegraded();
+      }
     }
 
     async function hydrateData() {
@@ -1460,31 +1758,357 @@
     }
 
     /* =========================================================================
-       2. INIT & CONTROLS
+       2. INIT, SANITIZATION & PASTE HANDLER
        ========================================================================= */
     async function init() {
       document.documentElement.setAttribute('data-theme', prefs.theme || 'light');
       updateApiChip();
-      setupDropzone();
+      setupOcrDropzone();
+      setupGlobalPasteHandler();
       await hydrateData();
       applySubModeControls('item');
       renderQueue();
       renderSheets();
       renderAllChats();
+      populateModelSelects();
+    }
+
+    function cleanApiKey(raw) {
+      return String(raw || '').replace(/[\s"'`\r\n]/g, '').trim();
     }
 
     function updateApiChip() {
       const chip = document.getElementById('apiStatusChip');
-      const hasCustom = Boolean((prefs.apiKey || '').trim());
-      chip.classList.toggle('custom', hasCustom);
-      chip.innerHTML = hasCustom
-        ? `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span class="chip-text">தனி API Key</span>`
+      const hasKey = Boolean(cleanApiKey(prefs.apiKey));
+      chip.className = 'status-chip' + (hasKey ? ' custom' : '');
+      chip.innerHTML = hasKey
+        ? `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg><span class="chip-text">API Key இணைப்பு</span>`
         : `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg><span class="chip-text">Canvas AI தயார்</span>`;
     }
 
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    /* =========================================================================
+       3. COMPRESSION FOR UPLOADED PHOTOS (RESIZE TO MAX 1400px, JPEG 0.85)
+       ========================================================================= */
+    function compressImageFile(file, maxDim = 1400, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          return reject(new Error('இமேஜ் கோப்பு அல்ல. JPG அல்லது PNG தேர்ந்தெடுக்கவும்.'));
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('கோப்பைப் படிக்க முடியவில்லை.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('இந்தப் பட வடிவம் (உதா: HEIC) இந்த உலாவியில் திறக்கப்படவில்லை. JPG/PNG ஆக மாற்றி அல்லது Screenshot எடுத்து ஏற்றவும்.'));
+          img.onload = () => {
+            try {
+              let w = img.width, h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const c = document.createElement('canvas');
+              c.width = w; c.height = h;
+              const ctx = c.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = c.toDataURL('image/jpeg', quality);
+              resolve({ dataUrl, mimeType: 'image/jpeg' });
+            } catch {
+              resolve({ dataUrl: reader.result, mimeType: file.type || 'image/jpeg' });
+            }
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    /* =========================================================================
+       4. LISTMODELS AUTO-DETECT & SMART HTTP ERROR MAPPER
+       ========================================================================= */
+    function mapHttpErrorToTamil(status, rawText = '') {
+      const lower = String(rawText || '').toLowerCase();
+      if (status === 400) return { short: 'தவறான கோரிக்கை', detail: 'மாடல் பெயர் அல்லது கோரிக்கை அளவுருக்கள் தவறாக உள்ளன. அமைப்புகளில் "மாடல்களைச் சோதி" அழுத்தவும்.' };
+      if (status === 401 || status === 403) {
+        if (lower.includes('billing') || lower.includes('quota') || lower.includes('tier')) {
+          return { short: 'Billing தேவை', detail: 'இந்தப் பட மாடலுக்கு Google Cloud Billing தேவைப்படலாம். உங்கள் Google AI Pro சந்தா நேரடி Gemini செயலிக்கு மட்டுமே; தனி API Key-க்கு அல்ல.' };
+        }
+        if (lower.includes('referrer') || lower.includes('restriction')) {
+          return { short: 'API கட்டுப்பாடு', detail: 'Google Cloud/AI Studio-இல் உங்கள் API Key-க்கு Website (HTTP referrer) கட்டுப்பாடு உள்ளது. கட்டுப்பாடுகளைத் தளர்த்தவும்.' };
+        }
+        return { short: 'அனுமதி இல்லை (403)', detail: 'இந்த API Key அல்லது Preview சூழலுக்கு இம்மாடலைப் பயன்படுத்த அனுமதி இல்லை (Permission denied). API Key / Billing-ஐச் சரிபார்க்கவும் அல்லது HTML கோப்பைத் தனி உலாவியில் திறக்கவும்.' };
+      }
+      if (status === 404) return { short: 'மாடல் இல்லை (404)', detail: 'இந்த மாடல் உங்கள் கணக்கில் கிடைக்கவில்லை. அமைப்புகளில் "API Key & மாடல்களைச் சோதி" என்பதை அழுத்தி கிடைக்கும் மாடலைத் தேர்ந்தெடுக்கவும்.' };
+      if (status === 429) return { short: 'அளவு வரம்பு (429)', detail: 'அதிக கோரிக்கைகள் அனுப்பப்பட்டுள்ளன (Rate limit). சிறிது நேரம் கழித்து "தோல்வியானவை மீண்டும்" அழுத்தவும்.' };
+      if (status >= 500) return { short: 'சர்வர் பிழை', detail: 'Google சர்வரில் தற்காலிகப் பிழை. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.' };
+      if (status === 0) return { short: 'இணையம்/CORS பிழை', detail: 'இணைய இணைப்பு, CORS அல்லது Preview iframe கட்டுப்பாட்டால் இணைப்பு தடுக்கப்பட்டுள்ளது. HTML கோப்பைச் சேமித்து Chrome/Safari/GitHub Pages-இல் திறக்கவும்.' };
+      return { short: `HTTP ${status}`, detail: 'எதிர்பாராத பிழை ஏற்பட்டுள்ளது. கீழே உள்ள Raw JSON-ஐச் சரிபார்க்கவும்.' };
+    }
+
+    function populateModelSelects() {
+      const imgList = prefs.detectedImgModels.length ? prefs.detectedImgModels : DEFAULT_IMG_MODELS;
+      const txtList = prefs.detectedTxtModels.length ? prefs.detectedTxtModels : DEFAULT_TXT_MODELS;
+
+      const imgSel = document.getElementById('setImgModel');
+      imgSel.innerHTML = `<option value="">தானியங்கி Fallback (${imgList[0]})</option>` +
+        imgList.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      imgSel.value = imgList.includes(prefs.imgModel) ? prefs.imgModel : '';
+
+      const txtSel = document.getElementById('setTxtModel');
+      txtSel.innerHTML = `<option value="">தானியங்கி Fallback (${txtList[0]})</option>` +
+        txtList.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+      txtSel.value = txtList.includes(prefs.txtModel) ? prefs.txtModel : '';
+    }
+
+    async function testAndDetectModels() {
+      const keyInput = document.getElementById('setApiKey');
+      const key = cleanApiKey(keyInput.value);
+      keyInput.value = key;
+      const statusBox = document.getElementById('testStatusBox');
+      const btn = document.getElementById('testKeyBtn');
+
+      btn.disabled = true;
+      statusBox.className = 'test-status show warn';
+      statusBox.textContent = 'Google API-இல் கிடைக்கும் மாடல்களைச் சோதிக்கிறது...';
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}&pageSize=200`;
+        const res = await fetch(url, { method: 'GET' });
+        const rawText = await res.text();
+        if (!res.ok) {
+          const mapped = mapHttpErrorToTamil(res.status, rawText);
+          statusBox.className = 'test-status show err';
+          statusBox.textContent = `${mapped.short}: ${mapped.detail}`;
+          return;
+        }
+        const data = JSON.parse(rawText);
+        const models = Array.isArray(data.models) ? data.models : [];
+
+        const imgModels = [];
+        const txtModels = [];
+        models.forEach(m => {
+          const shortName = String(m.name || '').replace(/^models\//, '');
+          const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+          const desc = (shortName + ' ' + (m.description || '')).toLowerCase();
+
+          if ((methods.includes('predict') && desc.includes('imagen')) || (methods.includes('generateContent') && desc.includes('image'))) {
+            if (!imgModels.includes(shortName)) imgModels.push(shortName);
+          }
+          if (methods.includes('generateContent') && shortName.includes('gemini') && !desc.includes('embedding')) {
+            if (!txtModels.includes(shortName)) txtModels.push(shortName);
+          }
+        });
+
+        prefs.apiKey = key;
+        prefs.detectedImgModels = imgModels.length ? imgModels : DEFAULT_IMG_MODELS.slice();
+        prefs.detectedTxtModels = txtModels.length ? txtModels : DEFAULT_TXT_MODELS.slice();
+        populateModelSelects();
+        savePrefs();
+
+        statusBox.className = 'test-status show ok';
+        statusBox.textContent = `இணைப்பு வெற்றி! பட மாடல்கள்: ${imgModels.length}, உரை/Vision மாடல்கள்: ${txtModels.length} கண்டறியப்பட்டன.`;
+      } catch (err) {
+        statusBox.className = 'test-status show err';
+        statusBox.textContent = 'இணைப்புத் தோல்வி (CORS / இணையம் / Preview வரம்பு). HTML கோப்பாகச் சேமித்து Chrome/Safari-இல் முயற்சிக்கவும்.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function getImgFallbackChain() {
+      const custom = prefs.imgModel ? [prefs.imgModel] : [];
+      const detected = prefs.detectedImgModels || [];
+      return Array.from(new Set([...custom, ...detected, ...DEFAULT_IMG_MODELS])).filter(Boolean);
+    }
+
+    function getTxtFallbackChain() {
+      const custom = prefs.txtModel ? [prefs.txtModel] : [];
+      const detected = prefs.detectedTxtModels || [];
+      return Array.from(new Set([...custom, ...detected, ...DEFAULT_TXT_MODELS])).filter(Boolean);
+    }
+
+    /* =========================================================================
+       5. MULTI-MODEL AI CALLERS (TEXT/VISION + IMAGE WITH IMAGEN SUPPORT)
+       ========================================================================= */
+    async function callGeminiTextWithFallback(parts, systemText = '') {
+      const key = cleanApiKey(prefs.apiKey);
+      const chain = getTxtFallbackChain();
+      let lastErr = { code: 0, short: 'பிழை', detail: 'உரை மாடல் கிடைக்கவில்லை', raw: '', modelsTried: [] };
+
+      for (const model of chain) {
+        lastErr.modelsTried.push(model);
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const body = { contents: [{ role: 'user', parts }] };
+        if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
+
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          const rawText = await res.text();
+          if (!res.ok) {
+            const m = mapHttpErrorToTamil(res.status, rawText);
+            lastErr = { code: res.status, short: m.short, detail: m.detail, raw: rawText, modelsTried: [...lastErr.modelsTried] };
+            if (res.status === 403 || res.status === 404 || res.status === 400) continue;
+            if (res.status === 429 || res.status >= 500) { await delay(1500); continue; }
+            break;
+          }
+          const data = JSON.parse(rawText);
+          const block = data?.promptFeedback?.blockReason;
+          if (block) throw Object.assign(new Error(`உள்ளடக்கம் தடுக்கப்பட்டது (${block})`), { code: 400, raw: rawText });
+          const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('').trim();
+          if (!text) {
+            lastErr = { code: 200, short: 'பதில் இல்லை', detail: 'மாடல் வெற்றுப் பதிலை அனுப்பியது.', raw: rawText, modelsTried: [...lastErr.modelsTried] };
+            continue;
+          }
+          return text;
+        } catch (err) {
+          if (err && err.code) {
+            lastErr = { code: err.code, short: err.message, detail: err.message, raw: err.raw || '', modelsTried: [...lastErr.modelsTried] };
+            break;
+          }
+          const m = mapHttpErrorToTamil(0, String(err));
+          lastErr = { code: 0, short: m.short, detail: m.detail, raw: String(err), modelsTried: [...lastErr.modelsTried] };
+        }
+      }
+      throw lastErr;
+    }
+
+    function getAspectRatioString() {
+      const p = prefs[appState.subMode];
+      const { cols, rows } = getEffectiveGrid();
+      const pageW = p.pageSize === 'A4' ? (p.orientation === 'portrait' ? 210 : 297) : (p.orientation === 'portrait' ? 148 : 210);
+      const pageH = p.pageSize === 'A4' ? (p.orientation === 'portrait' ? 297 : 210) : (p.orientation === 'portrait' ? 210 : 148);
+      const ratio = (pageW / cols) / (pageH / rows);
+      if (ratio > 1.35) return '4:3';
+      if (ratio < 0.75) return '3:4';
+      return '1:1';
+    }
+
+    async function callGeminiImageWithFallback(promptText, signal) {
+      const key = cleanApiKey(prefs.apiKey);
+      const chain = getImgFallbackChain();
+      const aspectRatio = getAspectRatioString();
+      let lastErr = { code: 0, short: 'பிழை', detail: 'பட மாடல் கிடைக்கவில்லை', raw: '', modelsTried: [] };
+
+      for (const model of chain) {
+        if (signal && signal.aborted) throw { aborted: true };
+        lastErr.modelsTried.push(model);
+        const isImagen = model.toLowerCase().includes('imagen');
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          if (signal && signal.aborted) throw { aborted: true };
+          try {
+            let res;
+            if (isImagen) {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:predict?key=${encodeURIComponent(key)}`;
+              res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal,
+                body: JSON.stringify({
+                  instances: [{ prompt: promptText }],
+                  parameters: { sampleCount: 1, aspectRatio }
+                })
+              });
+            } else {
+              const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+              res = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                signal,
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: promptText }] }],
+                  generationConfig: { responseModalities: ['IMAGE', 'TEXT'] }
+                })
+              });
+            }
+
+            const rawText = await res.text();
+            if (!res.ok) {
+              const m = mapHttpErrorToTamil(res.status, rawText);
+              lastErr = { code: res.status, short: m.short, detail: m.detail, raw: rawText, modelsTried: [...lastErr.modelsTried] };
+              if ((res.status === 429 || res.status >= 500) && attempt === 0) {
+                await delay(1800);
+                continue;
+              }
+              break; // try next model on 403/404/400 or exhausted retry
+            }
+
+            const data = JSON.parse(rawText);
+
+            // Handle Imagen format
+            const predB64 = data?.predictions?.[0]?.bytesBase64Encoded;
+            if (predB64) {
+              const mime = data.predictions[0].mimeType || 'image/png';
+              return `data:${mime};base64,${predB64}`;
+            }
+
+            // Handle Gemini inlineData / inline_data format
+            const blockReason = data?.promptFeedback?.blockReason;
+            const candidate = data?.candidates?.[0];
+            const finishReason = candidate?.finishReason;
+            const parts = candidate?.content?.parts || [];
+            const imgPart = parts.find(p => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
+
+            if (imgPart) {
+              const idata = imgPart.inlineData || imgPart.inline_data;
+              const mime = idata.mimeType || idata.mime_type || 'image/png';
+              return `data:${mime};base64,${idata.data}`;
+            }
+
+            if (blockReason || (finishReason && ['SAFETY', 'IMAGE_SAFETY', 'NO_IMAGE', 'RECITATION'].includes(finishReason))) {
+              lastErr = {
+                code: 400,
+                short: `தடுக்கப்பட்டது (${blockReason || finishReason})`,
+                detail: 'பாதுகாப்பு அல்லது உள்ளடக்க விதியால் இந்தப் படம் உருவாக்கப்படவில்லை. விவரத்தைச் சற்று எளிமையாக மாற்றி மீண்டும் முயற்சிக்கவும்.',
+                raw: rawText,
+                modelsTried: [...lastErr.modelsTried]
+              };
+              break;
+            }
+
+            lastErr = {
+              code: 200,
+              short: 'படம் திரும்பவில்லை',
+              detail: 'இந்த மாடல் படம் அல்லாமல் உரையை மட்டுமே அனுப்பியது. அடுத்த மாடலுக்கு மாற்றப்படுகிறது.',
+              raw: rawText,
+              modelsTried: [...lastErr.modelsTried]
+            };
+            break;
+          } catch (err) {
+            if (err?.name === 'AbortError' || err?.aborted) throw { aborted: true };
+            const m = mapHttpErrorToTamil(0, String(err));
+            lastErr = { code: 0, short: m.short, detail: m.detail, raw: String(err), modelsTried: [...lastErr.modelsTried] };
+            break;
+          }
+        }
+      }
+      throw lastErr;
+    }
+
+    /* =========================================================================
+       6. SUB-MODES, GRID MATH & PAGE SETTINGS
+       ========================================================================= */
     function switchSubMode(mode) {
-      if (batchRunning) { showToast('பட உருவாக்கம் நடைபெறுகிறது — முதலில் நிறுத்தவும்.'); return; }
+      if (batchRunning) { showToast('உருவாக்கம் நடைபெறுகிறது — முதலில் நிறுத்தவும்.'); return; }
       appState.subMode = mode;
+      appState.selectedCellIdx = -1;
       appState.ocrUploads = [];
       renderOcrThumbs();
       applySubModeControls(mode);
@@ -1503,18 +2127,20 @@
         ? 'AI மூலம் விவரம் எடு'
         : 'AI மூலம் கவிதை விவரம் எடு';
       document.getElementById('directLabel').textContent = isItem
-        ? 'நேரடி பட விவரங்கள் (வரிக்கு ஒன்று / காற்புள்ளி)'
-        : 'கவிதை அல்லது சூழல் விவரம் (பல கவிதைகளை --- மூலம் பிரிக்கவும்)';
+        ? 'நேரடி பட விவரங்கள் (வரிக்கு ஒன்று)'
+        : 'கவிதை அல்லது சூழல் (பல கவிதைகளை --- மூலம் பிரிக்கவும்)';
       document.getElementById('directInput').placeholder = isItem
-        ? 'உதா: மர மேசை, பள்ளி நாற்காலி, தண்ணீர் போத்தல்...'
-        : 'கவிதை வரிகள் அல்லது சூழல் காட்சியை இங்கே எழுதுங்கள்...';
+        ? 'மர மேசை, பள்ளி நாற்காலி, தண்ணீர் போத்தல்...'
+        : 'கவிதை வரிகள் அல்லது சூழலை இங்கே எழுதுங்கள்...';
 
       const p = prefs[mode];
       document.getElementById('pageSizeSel').value = p.pageSize;
       document.getElementById('orientationSel').value = p.orientation;
+      document.getElementById('manualGridSel').value = p.manualGrid || 'auto';
       document.getElementById('marginSel').value = p.margin;
       document.getElementById('fitSel').value = p.fit;
       document.getElementById('cutLineChk').checked = p.cutLine;
+      document.getElementById('lowInkChk').checked = Boolean(p.lowInk);
       document.getElementById('aiStyleSel').value = p.style;
       updatePerPagePills(p.perPage);
       updateDynamicPageRule();
@@ -1523,6 +2149,8 @@
     function setPerPage(n) {
       const val = Math.max(1, Math.min(16, parseInt(n, 10) || 1));
       prefs[appState.subMode].perPage = val;
+      prefs[appState.subMode].manualGrid = 'auto';
+      document.getElementById('manualGridSel').value = 'auto';
       updatePerPagePills(val);
       savePrefs();
       renderSheets();
@@ -1536,29 +2164,38 @@
     }
 
     function onPageSettingChange() {
+      const mg = document.getElementById('manualGridSel').value;
+      if (mg !== 'auto') {
+        const [c, r] = mg.split('x').map(Number);
+        prefs[appState.subMode].perPage = c * r;
+        updatePerPagePills(c * r);
+      }
       savePrefs();
       updateDynamicPageRule();
       renderSheets();
     }
 
-    function updateDynamicPageRule() {
+    function getEffectiveGrid() {
       const p = prefs[appState.subMode];
-      const rule = document.getElementById('dynamicPageRule');
-      rule.textContent = `@page { size: ${p.pageSize} ${p.orientation}; margin: 0; }`;
-    }
-
-    function getOptimalGrid(count, orientation) {
+      if (p.manualGrid && p.manualGrid !== 'auto') {
+        const [cols, rows] = p.manualGrid.split('x').map(Number);
+        return { cols, rows, perPage: cols * rows };
+      }
       const portraitMap = {
         1: [1, 1], 2: [1, 2], 3: [1, 3], 4: [2, 2],
         5: [2, 3], 6: [2, 3], 7: [2, 4], 8: [2, 4],
         9: [3, 3], 10: [2, 5], 11: [3, 4], 12: [3, 4],
         13: [3, 5], 14: [3, 5], 15: [3, 5], 16: [4, 4]
       };
-      let [cols, rows] = portraitMap[count] || [Math.ceil(Math.sqrt(count)), Math.ceil(count / Math.ceil(Math.sqrt(count)))];
-      if (orientation === 'landscape') {
-        const tmp = cols; cols = rows; rows = tmp;
-      }
-      return { cols, rows };
+      let [cols, rows] = portraitMap[p.perPage] || [Math.ceil(Math.sqrt(p.perPage)), Math.ceil(p.perPage / Math.ceil(Math.sqrt(p.perPage)))];
+      if (p.orientation === 'landscape') { const t = cols; cols = rows; rows = t; }
+      return { cols, rows, perPage: p.perPage };
+    }
+
+    function updateDynamicPageRule() {
+      const p = prefs[appState.subMode];
+      document.getElementById('dynamicPagePrintStyle').textContent =
+        `@page { size: ${p.pageSize} ${p.orientation}; margin: 0; }`;
     }
 
     function getCurrentQueue() {
@@ -1566,113 +2203,48 @@
     }
 
     /* =========================================================================
-       3. GEMINI API HELPERS (TEXT, VISION OCR & IMAGE GENERATION)
+       7. OCR IMAGE UPLOAD, DIRECT TEXT ADD & VOICE INPUT
        ========================================================================= */
-    function getApiKey() {
-      return (prefs.apiKey || '').trim();
-    }
-
-    async function fetchWithRetry(url, options, retries = 1) {
-      let lastErr = null;
-      for (let attempt = 0; attempt <= retries; attempt++) {
-        try {
-          const res = await fetch(url, options);
-          if (!res.ok) {
-            const txt = await res.text().catch(() => '');
-            if ((res.status === 429 || res.status >= 500) && attempt < retries) {
-              await delay(1400 * (attempt + 1));
-              continue;
-            }
-            throw new Error(`HTTP ${res.status}${txt ? ': ' + txt.slice(0, 80) : ''}`);
-          }
-          return await res.json();
-        } catch (err) {
-          lastErr = err;
-          if (attempt < retries) await delay(1200);
-        }
-      }
-      throw lastErr || new Error('இணைப்புப் பிழை');
-    }
-
-    function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-    async function callGeminiText(parts, systemText = '') {
-      const apiKey = getApiKey();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${TEXT_MODEL}:generateContent?key=${apiKey}`;
-      const body = { contents: [{ role: 'user', parts }] };
-      if (systemText) body.systemInstruction = { parts: [{ text: systemText }] };
-      const data = await fetchWithRetry(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-      }, 1);
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      if (!text) throw new Error('பதில் கிடைக்கவில்லை');
-      return text;
-    }
-
-    async function callGeminiImage(promptText) {
-      const apiKey = getApiKey();
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent?key=${apiKey}`;
-      const data = await fetchWithRetry(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
-        })
-      }, 1);
-      const part = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
-      if (!part) throw new Error('படம் திரும்பவில்லை');
-      const mime = part.inlineData.mimeType || 'image/png';
-      return `data:${mime};base64,${part.inlineData.data}`;
-    }
-
-    /* =========================================================================
-       4. IMAGE UPLOAD (OCR / VISION) & DIRECT TEXT ADD
-       ========================================================================= */
-    function setupDropzone() {
+    function setupOcrDropzone() {
       const dz = document.getElementById('ocrDropzone');
-      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, (e) => {
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
         e.preventDefault(); e.stopPropagation(); dz.classList.add('dragover');
       }));
-      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, (e) => {
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
         e.preventDefault(); e.stopPropagation(); dz.classList.remove('dragover');
       }));
-      dz.addEventListener('drop', (e) => {
+      dz.addEventListener('drop', e => {
         if (e.dataTransfer?.files?.length) handleOcrFiles(e.dataTransfer.files);
       });
     }
 
-    function handleOcrFiles(files) {
+    async function handleOcrFiles(files) {
       if (!files || !files.length) return;
-      Array.from(files).forEach(file => {
-        if (!file.type.startsWith('image/')) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          appState.ocrUploads.push({ dataUrl: reader.result, mimeType: file.type || 'image/jpeg' });
-          renderOcrThumbs();
-        };
-        reader.readAsDataURL(file);
-      });
+      for (const file of Array.from(files)) {
+        try {
+          const compressed = await compressImageFile(file, 1400, 0.85);
+          appState.ocrUploads.push(compressed);
+        } catch (err) {
+          showToast(err.message || 'இமேஜ் ஏற்ற முடியவில்லை');
+        }
+      }
       document.getElementById('ocrFileInput').value = '';
+      renderOcrThumbs();
     }
 
-    function removeOcrThumb(idx) {
-      appState.ocrUploads.splice(idx, 1);
+    function removeOcrThumb(i) {
+      appState.ocrUploads.splice(i, 1);
       renderOcrThumbs();
     }
 
     function renderOcrThumbs() {
-      const wrap = document.getElementById('ocrThumbs');
-      const btn = document.getElementById('extractBtn');
-      wrap.innerHTML = appState.ocrUploads.map((u, i) => `
+      document.getElementById('ocrThumbs').innerHTML = appState.ocrUploads.map((u, i) => `
         <div class="thumb-box">
           <img src="${u.dataUrl}" alt="" />
           <button type="button" class="thumb-del" onclick="removeOcrThumb(${i})" aria-label="நீக்கு">×</button>
         </div>
       `).join('');
-      btn.style.display = appState.ocrUploads.length ? 'inline-flex' : 'none';
+      document.getElementById('extractBtn').style.display = appState.ocrUploads.length ? 'inline-flex' : 'none';
     }
 
     async function extractFromUploadedImages() {
@@ -1685,95 +2257,72 @@
 
       try {
         const isItem = appState.subMode === 'item';
-        const instruction = isItem
-          ? `Read ALL vocabulary items / object names from the uploaded image(s). Strictly ignore category headings, titles, page numbers, dates, and instructions. Return ONLY a valid JSON array of objects with format: [{"note":"short original label","prompt":"concise clear English visual description of this single object for a child-friendly illustration"}]. No markdown fences.`
-          : `Detect EVERY separate poem or verse in the uploaded image(s). Ignore headings/page numbers/instructions. For each poem, create one rich, accurate English visual scene description capturing the exact characters, setting, weather, mood, and actions in the poem. Return ONLY a valid JSON array of objects with format: [{"note":"first 4-6 words of poem","prompt":"detailed English visual storybook scene description matching the poem situation"}]. No markdown fences.`;
+        const prompt = isItem
+          ? `Read ALL vocabulary items / object names from the uploaded image(s). Ignore headings, titles, page numbers, dates, and instructions. Return ONLY a valid JSON array: [{"note":"original label","prompt":"concise English visual description of this single object"}]. No markdown.`
+          : `Detect EVERY separate poem/verse in the uploaded image(s). Ignore headings and page numbers. Return ONLY a valid JSON array: [{"note":"first 5 words","prompt":"vivid English visual storybook scene description of the poem situation with no text"}]. No markdown.`;
 
-        const parts = [{ text: instruction }];
+        const parts = [{ text: prompt }];
         appState.ocrUploads.forEach(u => {
-          const base64 = u.dataUrl.split(',')[1] || '';
-          parts.push({ inlineData: { mimeType: u.mimeType, data: base64 } });
+          parts.push({ inlineData: { mimeType: u.mimeType, data: u.dataUrl.split(',')[1] || '' } });
         });
 
-        const raw = await callGeminiText(parts);
+        const raw = await callGeminiTextWithFallback(parts);
         const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
         const parsed = JSON.parse(cleaned);
-        if (!Array.isArray(parsed) || !parsed.length) throw new Error('விவரங்கள் கிடைக்கவில்லை');
+        if (!Array.isArray(parsed) || !parsed.length) throw { short: 'தகவல் இல்லை', detail: 'இமேஜிலிருந்து விவரங்களை எடுக்க முடியவில்லை.', raw, modelsTried: getTxtFallbackChain() };
 
-        const queue = getCurrentQueue();
-        parsed.forEach(item => {
-          const prompt = String(item.prompt || item.note || '').trim();
-          if (!prompt) return;
-          queue.push({
-            id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            note: String(item.note || '').trim().slice(0, 48),
-            prompt,
-            imageData: '',
-            status: 'pending',
-            error: ''
-          });
+        const q = getCurrentQueue();
+        parsed.forEach(it => {
+          const pr = String(it.prompt || it.note || '').trim();
+          if (pr) q.push(makeQueueItem(pr, String(it.note || '').slice(0, 48)));
         });
-
         appState.ocrUploads = [];
         renderOcrThumbs();
         await persistData();
         renderQueue();
         renderSheets();
-        showToast(`${parsed.length} விவரங்கள் பட்டியலில் சேர்க்கப்பட்டன ✓`);
+        showToast(`${parsed.length} விவரங்கள் சேர்க்கப்பட்டன ✓`);
       } catch (err) {
-        showToast('பிழை: ' + (err?.message || 'இமேஜ் வாசிக்க முடியவில்லை'));
+        openErrorModal('OCR இமேஜ் வாசிப்புப் பிழை', err);
       } finally {
         btn.disabled = false;
         txtEl.textContent = oldTxt;
       }
     }
 
+    function makeQueueItem(prompt, note = '') {
+      return {
+        id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        prompt, note: note || prompt.slice(0, 48),
+        imageData: '', status: 'pending', errorShort: '', errorFull: '', errorCode: 0, modelsTried: []
+      };
+    }
+
     async function addFromText() {
       const inp = document.getElementById('directInput');
       const raw = inp.value.trim();
       if (!raw) { showToast('முதலில் விவரங்களை உள்ளிடவும்.'); return; }
+      const q = getCurrentQueue();
 
-      const isItem = appState.subMode === 'item';
-      const queue = getCurrentQueue();
-
-      if (isItem) {
-        const entries = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
-        entries.forEach(entry => {
-          queue.push({
-            id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            note: entry.slice(0, 48),
-            prompt: entry,
-            imageData: '',
-            status: 'pending',
-            error: ''
-          });
-        });
+      if (appState.subMode === 'item') {
+        const items = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+        items.forEach(it => q.push(makeQueueItem(it)));
         inp.value = '';
         await persistData();
         renderQueue();
         renderSheets();
-        showToast(`${entries.length} பட விவரங்கள் சேர்க்கப்பட்டன ✓`);
+        showToast(`${items.length} பட விவரங்கள் சேர்க்கப்பட்டன ✓`);
       } else {
         const blocks = raw.split(/\n\s*---+\s*\n|\n\s*\n+/).map(s => s.trim()).filter(Boolean);
-        showToast('கவிதைச் சூழல் விவரம் தயாராகிறது...');
         for (const blk of blocks) {
-          let scenePrompt = blk;
+          let scene = blk;
           try {
-            const out = await callGeminiText([{
-              text: `Convert this poem or situation into ONE vivid, accurate English visual scene description for a children's storybook illustration. Describe characters, setting, weather, mood, and actions accurately. Do NOT include any text, words, or titles inside the image. Return ONLY the English scene description:\n\n${blk}`
+            const out = await callGeminiTextWithFallback([{
+              text: `Convert this poem or situation into ONE vivid English visual scene description for a children's storybook illustration. Strictly no text/words inside the image. Return ONLY the English scene description:\n\n${blk}`
             }]);
-            if (out.trim()) scenePrompt = out.trim();
-          } catch {
-            scenePrompt = blk;
-          }
-          queue.push({
-            id: 'q_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            note: blk.split('\n')[0].slice(0, 48),
-            prompt: scenePrompt,
-            imageData: '',
-            status: 'pending',
-            error: ''
-          });
+            if (out) scene = out;
+          } catch {}
+          q.push(makeQueueItem(scene, blk.split('\n')[0].slice(0, 48)));
         }
         inp.value = '';
         await persistData();
@@ -1783,42 +2332,158 @@
       }
     }
 
-    /* =========================================================================
-       5. QUEUE MANAGEMENT & REAL AI IMAGE GENERATION
-       ========================================================================= */
-    function buildFinalImagePrompt(entry) {
-      const isItem = appState.subMode === 'item';
-      const p = prefs[appState.subMode];
-      const isOutline = p.style === 'coloring';
-      const { cols, rows } = getOptimalGrid(p.perPage, p.orientation);
-      const cellRatio = (p.orientation === 'portrait' ? (210 / cols) / (297 / rows) : (297 / cols) / (210 / rows));
-      const orientHint = cellRatio > 1.15 ? 'landscape composition' : (cellRatio < 0.85 ? 'portrait composition' : 'balanced square composition');
-
-      if (isItem) {
-        return isOutline
-          ? `Clean black-and-white coloring book line art outline drawing of a single ${entry.prompt}, centered on a pure solid white background, filling 85% of the frame, thick neat crisp black outlines, child-friendly style. ${CLEAN_NEGATIVE_PROMPT}`
-          : `Crisp, bright, high-clarity, child-friendly isolated illustration of a single ${entry.prompt}, centered on a pure solid white background, filling 85-90% of the frame, no background clutter, clean edges for cutting out. ${CLEAN_NEGATIVE_PROMPT}`;
+    function toggleVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { showToast('இந்த உலாவியில் குரல் உள்ளீடு ஆதரிக்கப்படவில்லை.'); return; }
+      if (isListening && recognition) { recognition.stop(); return; }
+      try {
+        recognition = new SR();
+        recognition.lang = 'ta-IN';
+        recognition.interimResults = false;
+        recognition.onstart = () => { isListening = true; document.getElementById('micBtn').style.color = 'var(--danger)'; showToast('பேசுங்கள்...'); };
+        recognition.onend = () => { isListening = false; document.getElementById('micBtn').style.color = ''; };
+        recognition.onerror = () => { isListening = false; document.getElementById('micBtn').style.color = ''; showToast('குரல் உணர முடியவில்லை.'); };
+        recognition.onresult = (e) => {
+          const text = e.results?.[0]?.[0]?.transcript || '';
+          const inp = document.getElementById('directInput');
+          inp.value = (inp.value ? inp.value + '\n' : '') + text;
+        };
+        recognition.start();
+      } catch {
+        showToast('குரல் உள்ளீட்டைத் தொடங்க முடியவில்லை.');
       }
-      return isOutline
-        ? `Detailed clean black-and-white coloring book line art full-bleed scene illustrating: ${entry.prompt}. ${orientHint}, thick neat crisp black outlines on pure white background, edge-to-edge composition. ${CLEAN_NEGATIVE_PROMPT}`
-        : `Rich, vibrant, storybook watercolor children's illustration full-bleed scene illustrating: ${entry.prompt}. ${orientHint}, edge-to-edge scene filling 100% of the frame, warm lighting and expressive details. ${CLEAN_NEGATIVE_PROMPT}`;
     }
 
-    async function generateOne(idx) {
-      const queue = getCurrentQueue();
-      const entry = queue[idx];
-      if (!entry) return;
-      entry.status = 'generating';
-      entry.error = '';
+    /* =========================================================================
+       8. SINGLE, BATCH, DRAG-DROP & CLIPBOARD PASTE IMAGE UPLOAD
+       ========================================================================= */
+    function triggerSingleCellUpload(idx) {
+      uploadTargetIdx = idx;
+      document.getElementById('singleCellUploadInput').click();
+    }
+
+    async function handleSingleCellUpload(files) {
+      if (!files || !files.length || uploadTargetIdx < 0) return;
+      try {
+        const compressed = await compressImageFile(files[0], 1400, 0.85);
+        assignImageToCell(uploadTargetIdx, compressed.dataUrl);
+      } catch (err) {
+        showToast(err.message || 'படம் ஏற்ற முடியவில்லை');
+      }
+      document.getElementById('singleCellUploadInput').value = '';
+    }
+
+    function triggerBatchImageUpload() {
+      document.getElementById('batchUploadInput').click();
+    }
+
+    async function handleBatchImageUpload(files) {
+      if (!files || !files.length) return;
+      const q = getCurrentQueue();
+      let filled = 0;
+      for (const file of Array.from(files)) {
+        try {
+          const compressed = await compressImageFile(file, 1400, 0.85);
+          const emptyIdx = q.findIndex(it => !it.imageData);
+          if (emptyIdx >= 0) {
+            q[emptyIdx].imageData = compressed.dataUrl;
+            q[emptyIdx].status = 'ready';
+            q[emptyIdx].errorShort = '';
+            q[emptyIdx].errorFull = '';
+          } else {
+            const item = makeQueueItem(file.name.replace(/\.[^.]+$/, ''));
+            item.imageData = compressed.dataUrl;
+            item.status = 'ready';
+            q.push(item);
+          }
+          filled++;
+        } catch (err) {
+          showToast(err.message || 'ஒரு படம் ஏற்றப்படவில்லை');
+        }
+      }
+      document.getElementById('batchUploadInput').value = '';
+      await persistData();
       renderQueue();
       renderSheets();
+      showToast(`${filled} படங்கள் A4/A5 கட்டங்களில் சேர்க்கப்பட்டன ✓`);
+    }
+
+    async function assignImageToCell(idx, dataUrl) {
+      const q = getCurrentQueue();
+      while (q.length <= idx) q.push(makeQueueItem(`Image ${q.length + 1}`));
+      q[idx].imageData = dataUrl;
+      q[idx].status = 'ready';
+      q[idx].errorShort = '';
+      q[idx].errorFull = '';
+      await persistData();
+      renderQueue();
+      renderSheets();
+      showToast(`கட்டம் ${idx + 1}-இல் படம் சேர்க்கப்பட்டது ✓`);
+    }
+
+    function setupGlobalPasteHandler() {
+      window.addEventListener('paste', async (e) => {
+        if (activeView !== 'studio') return;
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (const it of items) {
+          if (it.type && it.type.startsWith('image/')) {
+            e.preventDefault();
+            const file = it.getAsFile();
+            if (!file) continue;
+            try {
+              const compressed = await compressImageFile(file, 1400, 0.85);
+              const q = getCurrentQueue();
+              const target = appState.selectedCellIdx >= 0 ? appState.selectedCellIdx : Math.max(0, q.findIndex(x => !x.imageData));
+              await assignImageToCell(target >= 0 ? target : q.length, compressed.dataUrl);
+            } catch (err) {
+              showToast(err.message || 'Paste செய்ய முடியவில்லை');
+            }
+            break;
+          }
+        }
+      });
+    }
+
+    /* =========================================================================
+       9. SEQUENTIAL AI GENERATION QUEUE WITH ABORTCONTROLLER
+       ========================================================================= */
+    function buildImagePrompt(entry) {
+      const styleMap = {
+        textbook: 'Clean, bright, high-clarity textbook illustration, white background, centered, crisp edges.',
+        realistic: 'Realistic high-resolution photograph, clean pure white studio background, natural lighting, centered.',
+        watercolor: 'Rich vibrant children storybook watercolor illustration, warm lighting, edge-to-edge scene.',
+        coloring: 'Clean black-and-white coloring book line art outline drawing, thick neat crisp black lines on pure solid white background, no shading.'
+      };
+      const stylePrompt = styleMap[prefs[appState.subMode].style] || styleMap.textbook;
+      return `${stylePrompt} Subject: ${entry.prompt}. ${STRICT_CLEAN_IMAGE_RULES}`;
+    }
+
+    async function generateOne(idx, signal = null) {
+      const q = getCurrentQueue();
+      const entry = q[idx];
+      if (!entry) return;
+      entry.status = 'generating';
+      entry.errorShort = '';
+      entry.errorFull = '';
+      entry.errorCode = 0;
+      renderQueue();
+      renderSheets();
+
       try {
-        const imgData = await callGeminiImage(buildFinalImagePrompt(entry));
-        entry.imageData = imgData;
+        const dataUrl = await callGeminiImageWithFallback(buildImagePrompt(entry), signal);
+        entry.imageData = dataUrl;
         entry.status = 'ready';
       } catch (err) {
-        entry.status = 'error';
-        entry.error = (err?.message || 'பட உருவாக்கப் பிழை').slice(0, 72);
+        if (err && err.aborted) {
+          entry.status = entry.imageData ? 'ready' : 'pending';
+        } else {
+          entry.status = 'error';
+          entry.errorCode = err?.code || 0;
+          entry.errorShort = err?.short || 'பிழை';
+          entry.errorFull = JSON.stringify({ code: err?.code || 0, detail: err?.detail || '', raw: err?.raw || '' }, null, 2);
+          entry.modelsTried = err?.modelsTried || [];
+        }
       }
       await persistData();
       renderQueue();
@@ -1826,82 +2491,93 @@
     }
 
     async function startBatchGenerate(onlyFailed = false) {
-      const queue = getCurrentQueue();
-      if (!queue.length) { showToast('பட்டியல் காலியாக உள்ளது.'); return; }
-      const targets = queue
-        .map((e, i) => ({ e, i }))
-        .filter(({ e }) => onlyFailed ? e.status === 'error' : e.status !== 'ready');
-
-      if (!targets.length) {
-        showToast(onlyFailed ? 'தோல்வியடைந்த படங்கள் இல்லை.' : 'அனைத்துப் படங்களும் ஏற்கனவே தயார் ✓');
-        return;
-      }
+      const q = getCurrentQueue();
+      if (!q.length) { showToast('பட்டியல் காலியாக உள்ளது.'); return; }
+      const targets = q.map((e, i) => ({ e, i })).filter(({ e }) => onlyFailed ? e.status === 'error' : e.status !== 'ready');
+      if (!targets.length) { showToast(onlyFailed ? 'தோல்வியான படங்கள் இல்லை.' : 'அனைத்துப் படங்களும் தயார் ✓'); return; }
 
       batchRunning = true;
       batchStopFlag = false;
+      activeAbortCtrl = new AbortController();
       document.getElementById('genAllBtn').disabled = true;
       document.getElementById('stopBtn').style.display = 'inline-flex';
       document.getElementById('progressBox').classList.add('active');
 
-      for (let step = 0; step < targets.length; step++) {
+      const delayMs = Math.max(200, Math.min(5000, parseInt(prefs.queueDelayMs, 10) || 800));
+      for (let s = 0; s < targets.length; s++) {
         if (batchStopFlag) break;
-        const pct = Math.round(((step) / targets.length) * 100);
-        document.getElementById('progressText').textContent = `உருவாகிறது: ${step + 1} / ${targets.length}`;
+        const pct = Math.round((s / targets.length) * 100);
+        document.getElementById('progressText').textContent = `உருவாக்கப்படுகிறது: ${s + 1} / ${targets.length}`;
         document.getElementById('progressPct').textContent = `${pct}%`;
         document.getElementById('progressFill').style.width = `${pct}%`;
 
-        await generateOne(targets[step].i);
-        if (step < targets.length - 1 && !batchStopFlag) await delay(900);
+        await generateOne(targets[s].i, activeAbortCtrl.signal);
+        if (s < targets.length - 1 && !batchStopFlag) await delay(delayMs);
       }
 
       document.getElementById('progressFill').style.width = '100%';
       document.getElementById('progressPct').textContent = '100%';
       document.getElementById('progressText').textContent = batchStopFlag ? 'நிறுத்தப்பட்டது' : 'முடிந்தது ✓';
       batchRunning = false;
+      activeAbortCtrl = null;
       document.getElementById('genAllBtn').disabled = false;
       document.getElementById('stopBtn').style.display = 'none';
-      setTimeout(() => {
-        if (!batchRunning) document.getElementById('progressBox').classList.remove('active');
-      }, 1800);
+      setTimeout(() => { if (!batchRunning) document.getElementById('progressBox').classList.remove('active'); }, 1800);
     }
 
     function stopBatch() {
       batchStopFlag = true;
+      if (activeAbortCtrl) { try { activeAbortCtrl.abort(); } catch {} }
       showToast('நிறுத்தப்படுகிறது...');
     }
 
-    function updateQueuePrompt(idx, val) {
+    /* =========================================================================
+       10. QUEUE & CELL ACTIONS
+       ========================================================================= */
+    function updateQueuePrompt(i, val) {
       const q = getCurrentQueue();
-      if (!q[idx]) return;
-      q[idx].prompt = val;
-      persistData();
+      if (q[i]) { q[i].prompt = val; persistData(); }
     }
 
-    function moveQueueItem(idx, dir) {
+    function moveQueueItem(i, dir) {
       const q = getCurrentQueue();
-      const target = idx + dir;
-      if (target < 0 || target >= q.length) return;
-      const tmp = q[idx]; q[idx] = q[target]; q[target] = tmp;
+      const t = i + dir;
+      if (t < 0 || t >= q.length) return;
+      const tmp = q[i]; q[i] = q[t]; q[t] = tmp;
       persistData();
       renderQueue();
       renderSheets();
     }
 
-    function deleteQueueItem(idx) {
+    function deleteQueueItem(i) {
       const q = getCurrentQueue();
-      q.splice(idx, 1);
+      q.splice(i, 1);
       persistData();
       renderQueue();
       renderSheets();
     }
 
-    function clearCurrentQueue() {
-      if (appState.subMode === 'item') appState.itemQueue = [];
-      else appState.poemQueue = [];
+    function clearCellImage(i) {
+      const q = getCurrentQueue();
+      if (!q[i]) return;
+      q[i].imageData = '';
+      q[i].status = 'pending';
+      q[i].errorShort = '';
+      q[i].errorFull = '';
       persistData();
       renderQueue();
       renderSheets();
-      showToast('பட்டியல் அழிக்கப்பட்டது');
+    }
+
+    function confirmClearQueue() {
+      openConfirm('தற்போதைய பட்டியலில் உள்ள அனைத்துப் படங்களையும் அழிக்க வேண்டுமா?', async () => {
+        if (appState.subMode === 'item') appState.itemQueue = [];
+        else appState.poemQueue = [];
+        await persistData();
+        renderQueue();
+        renderSheets();
+        showToast('பட்டியல் அழிக்கப்பட்டது');
+      });
     }
 
     function renderQueue() {
@@ -1912,226 +2588,388 @@
         el.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:12px; background:var(--bg-subtle); border-radius:10px;">இன்னும் விவரங்கள் சேர்க்கப்படவில்லை</div>`;
         return;
       }
-      const badgeMap = {
-        pending: 'காத்திருப்பு',
-        generating: 'உருவாகிறது',
-        ready: 'தயார்',
-        error: 'பிழை'
-      };
+      const labels = { pending: 'காத்திருப்பு', generating: 'உருவாகிறது', ready: 'தயார்', error: 'பிழை' };
       el.innerHTML = q.map((item, i) => `
         <div class="q-card">
           <div class="q-head">
-            <span class="q-num">
-              <span>#${i + 1}</span>
-              <span class="q-badge ${item.status}">${badgeMap[item.status] || 'காத்திருப்பு'}</span>
-            </span>
+            <span class="q-num"><span>#${i + 1}</span><span class="q-badge ${item.status}">${labels[item.status] || 'காத்திருப்பு'}</span></span>
             <span class="q-actions">
               <button type="button" class="q-mini" onclick="moveQueueItem(${i}, -1)" aria-label="மேலே">↑</button>
               <button type="button" class="q-mini" onclick="moveQueueItem(${i}, 1)" aria-label="கீழே">↓</button>
-              <button type="button" class="q-mini" onclick="generateOne(${i})" title="AI உருவாக்கு">↻</button>
+              <button type="button" class="q-mini" onclick="triggerSingleCellUpload(${i})" title="படம் ஏற்று">ஏற்று</button>
+              <button type="button" class="q-mini" onclick="generateOne(${i})" title="மீண்டும் உருவாக்கு">↻</button>
               <button type="button" class="q-mini del" onclick="deleteQueueItem(${i})" aria-label="நீக்கு">×</button>
             </span>
           </div>
           <textarea class="q-prompt" autocomplete="off" onchange="updateQueuePrompt(${i}, this.value)">${escapeHtml(item.prompt)}</textarea>
-          ${item.error ? `<div class="q-err">${escapeHtml(item.error)}</div>` : ''}
+          ${item.status === 'error' ? `
+            <div class="q-err-row">
+              <span>${escapeHtml(item.errorShort || 'பிழை')}</span>
+              <button type="button" class="q-mini" onclick="openItemError(${i})"><span>விவரம்</span></button>
+            </div>` : ''}
         </div>
       `).join('');
     }
 
     /* =========================================================================
-       6. STRICT PURE A4 / A5 SHEET RENDERER (NO TITLES, NO LABELS, NO SCISSORS)
+       11. STRICT A4 / A5 SHEETS RENDERER (ZERO CLIPPING / ZERO OVERFLOW)
        ========================================================================= */
+    function selectCell(idx) {
+      appState.selectedCellIdx = idx;
+      document.querySelectorAll('.cell').forEach(c => {
+        c.classList.toggle('selected-cell', Number(c.dataset.idx) === idx);
+      });
+    }
+
+    function onCellDragOver(e, el) { e.preventDefault(); el.classList.add('dragover-cell'); }
+    function onCellDragLeave(el) { el.classList.remove('dragover-cell'); }
+    async function onCellDrop(e, idx, el) {
+      e.preventDefault();
+      el.classList.remove('dragover-cell');
+      const file = e.dataTransfer?.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 1400, 0.85);
+        await assignImageToCell(idx, compressed.dataUrl);
+      } catch (err) {
+        showToast(err.message || 'படம் ஏற்ற முடியவில்லை');
+      }
+    }
+
     function renderSheets() {
       const q = getCurrentQueue();
       const p = prefs[appState.subMode];
-      const { cols, rows } = getOptimalGrid(p.perPage, p.orientation);
+      const { cols, rows, perPage } = getEffectiveGrid();
       const orientTa = p.orientation === 'portrait' ? 'செங்குத்து' : 'கிடைமட்டம்';
-      document.getElementById('sheetSummary').textContent = `${p.pageSize} ${orientTa} · ${cols}×${rows} (${p.perPage}/பக்கம்)`;
+      document.getElementById('gridHintLabel').textContent = `${cols} × ${rows}`;
+      document.getElementById('sheetSummary').textContent = `${p.pageSize} ${orientTa} · ${cols}×${rows} (${perPage}/பக்கம்)`;
 
-      const sheetClass = `print-sheet ${p.pageSize.toLowerCase()}-${p.orientation} ${p.cutLine && p.perPage > 1 ? 'with-cutlines' : ''}`;
+      const sheetCls = `print-sheet ${p.pageSize.toLowerCase()}-${p.orientation} ${p.cutLine && perPage > 1 ? 'with-cutlines' : ''} ${p.lowInk ? 'low-ink' : ''}`;
       const pages = [];
-      for (let i = 0; i < q.length; i += p.perPage) pages.push(q.slice(i, i + p.perPage));
+      for (let i = 0; i < q.length; i += perPage) pages.push(q.slice(i, i + perPage));
       if (!pages.length) pages.push([]);
 
-      const root = document.getElementById('sheetsContainer');
-      root.innerHTML = pages.map((pageItems, pIdx) => {
-        const totalSlots = p.perPage;
-        let cellsHtml = '';
-        for (let s = 0; s < totalSlots; s++) {
+      document.getElementById('sheetsContainer').innerHTML = pages.map((pageItems, pIdx) => {
+        let cells = '';
+        for (let s = 0; s < perPage; s++) {
           const item = pageItems[s];
-          const globalIdx = pIdx * p.perPage + s;
+          const gIdx = pIdx * perPage + s;
+          const selCls = appState.selectedCellIdx === gIdx ? 'selected-cell' : '';
+          const dropAttrs = `data-idx="${gIdx}" onclick="selectCell(${gIdx})" ondragover="onCellDragOver(event,this)" ondragleave="onCellDragLeave(this)" ondrop="onCellDrop(event,${gIdx},this)"`;
+
           if (!item) {
-            cellsHtml += `<div class="cell"><div class="slot-empty"><span class="slot-num">${s + 1}</span></div></div>`;
+            cells += `
+              <div class="cell ${selCls}" ${dropAttrs}>
+                <div class="slot-empty no-print">
+                  <span class="slot-num">${gIdx + 1}</span>
+                  <div class="slot-btn-row">
+                    <button type="button" class="slot-btn sec" onclick="event.stopPropagation(); triggerSingleCellUpload(${gIdx})"><span>ஏற்று</span></button>
+                  </div>
+                </div>
+              </div>`;
           } else if (item.imageData) {
-            cellsHtml += `
-              <div class="cell">
+            cells += `
+              <div class="cell ${selCls}" ${dropAttrs}>
                 <img src="${item.imageData}" class="fit-${p.fit}" alt="" />
-                <div class="cell-overlay">
-                  <button type="button" class="cell-ovr-btn" onclick="generateOne(${globalIdx})" title="மீண்டும் உருவாக்கு">↻</button>
+                <div class="cell-overlay no-print">
+                  <button type="button" class="cell-ovr-btn" onclick="event.stopPropagation(); moveQueueItem(${gIdx},-1)" title="இடம் மாற்று">←</button>
+                  <button type="button" class="cell-ovr-btn" onclick="event.stopPropagation(); moveQueueItem(${gIdx},1)" title="இடம் மாற்று">→</button>
+                  <button type="button" class="cell-ovr-btn" onclick="event.stopPropagation(); triggerSingleCellUpload(${gIdx})" title="படம் மாற்று">↑</button>
+                  <button type="button" class="cell-ovr-btn" onclick="event.stopPropagation(); generateOne(${gIdx})" title="மீண்டும் உருவாக்கு">↻</button>
+                  <button type="button" class="cell-ovr-btn del" onclick="event.stopPropagation(); clearCellImage(${gIdx})" title="அழி">×</button>
                 </div>
-              </div>
-            `;
+              </div>`;
           } else if (item.status === 'generating') {
-            cellsHtml += `
-              <div class="cell">
-                <div class="slot-empty">
-                  <div class="spinner"></div>
-                  <span class="slot-status">உருவாகிறது...</span>
-                </div>
-              </div>
-            `;
+            cells += `
+              <div class="cell ${selCls}" ${dropAttrs}>
+                <div class="slot-empty no-print"><div class="spinner"></div><span class="slot-status">உருவாகிறது...</span></div>
+              </div>`;
           } else if (item.status === 'error') {
-            cellsHtml += `
-              <div class="cell">
-                <div class="slot-empty">
-                  <span class="slot-num">${globalIdx + 1}</span>
-                  <span class="slot-status err">${escapeHtml(item.error || 'பிழை')}</span>
-                  <button type="button" class="slot-btn retry" onclick="generateOne(${globalIdx})"><span>மீண்டும் முயற்சி</span></button>
+            cells += `
+              <div class="cell ${selCls}" ${dropAttrs}>
+                <div class="slot-empty no-print">
+                  <div class="err-pill">
+                    <strong>${item.errorCode ? 'HTTP ' + item.errorCode : 'பிழை'}</strong>
+                    <span>${escapeHtml(item.errorShort || 'அனுமதி இல்லை')}</span>
+                  </div>
+                  <div class="slot-btn-row">
+                    <button type="button" class="slot-btn detail" onclick="event.stopPropagation(); openItemError(${gIdx})"><span>விவரம்</span></button>
+                    <button type="button" class="slot-btn retry" onclick="event.stopPropagation(); generateOne(${gIdx})"><span>மீண்டும்</span></button>
+                    <button type="button" class="slot-btn sec" onclick="event.stopPropagation(); triggerSingleCellUpload(${gIdx})"><span>ஏற்று</span></button>
+                  </div>
                 </div>
-              </div>
-            `;
+              </div>`;
           } else {
-            cellsHtml += `
-              <div class="cell">
-                <div class="slot-empty">
-                  <span class="slot-num">${globalIdx + 1}</span>
-                  <span class="slot-status">காத்திருப்பு</span>
-                  <button type="button" class="slot-btn" onclick="generateOne(${globalIdx})"><span>AI உருவாக்கு</span></button>
+            cells += `
+              <div class="cell ${selCls}" ${dropAttrs}>
+                <div class="slot-empty no-print">
+                  <span class="slot-num">${gIdx + 1}</span>
+                  <div class="slot-btn-row">
+                    <button type="button" class="slot-btn" onclick="event.stopPropagation(); generateOne(${gIdx})"><span>உருவாக்கு</span></button>
+                    <button type="button" class="slot-btn sec" onclick="event.stopPropagation(); triggerSingleCellUpload(${gIdx})"><span>ஏற்று</span></button>
+                  </div>
                 </div>
-              </div>
-            `;
+              </div>`;
           }
         }
         return `
           <div class="sheet-frame-wrap">
-            <div class="sheet-meta">
+            <div class="sheet-meta no-print">
               <span>${p.pageSize} · பக்கம் ${pIdx + 1} / ${pages.length}</span>
-              <span>${pageItems.filter(x => x.imageData).length} / ${pageItems.length} தயார்</span>
+              <span style="display:flex; gap:8px; align-items:center;">
+                <span>${pageItems.filter(x => x.imageData).length} / ${pageItems.length} தயார்</span>
+                <button type="button" class="q-mini" onclick="exportSinglePagePng(${pIdx})"><span>PNG</span></button>
+              </span>
             </div>
-            <div class="${sheetClass}" style="padding:${p.margin}; grid-template-columns:repeat(${cols},1fr); grid-template-rows:repeat(${rows},1fr); gap:0;">
-              ${cellsHtml}
-            </div>
-          </div>
-        `;
+            <div class="${sheetCls}" style="--cols:${cols}; --rows:${rows}; padding:${p.margin}; gap:0;">${cells}</div>
+          </div>`;
       }).join('');
     }
 
     /* =========================================================================
-       7. EXACT PRINT / SAVE AS PDF & HIGH-DPI PNG EXPORT
+       12. EXACT PRINT & 200 DPI IPHONE-SAFE PNG EXPORT (NO TITLES / NO NUMBERS)
        ========================================================================= */
     function printAllSheets() {
       const q = getCurrentQueue();
-      const readyCount = q.filter(x => x.imageData).length;
-      if (!readyCount) { showToast('அச்சிட AI படங்கள் எதுவும் இன்னும் தயாராக இல்லை.'); return; }
-
+      if (!q.some(x => x.imageData)) { showToast('அச்சிடப் படங்கள் எதுவும் இன்னும் தயாராக இல்லை.'); return; }
       const p = prefs[appState.subMode];
-      const { cols, rows } = getOptimalGrid(p.perPage, p.orientation);
+      const { cols, rows, perPage } = getEffectiveGrid();
       updateDynamicPageRule();
 
       const wMm = p.pageSize === 'A4' ? (p.orientation === 'portrait' ? '210mm' : '297mm') : (p.orientation === 'portrait' ? '148mm' : '210mm');
       const hMm = p.pageSize === 'A4' ? (p.orientation === 'portrait' ? '297mm' : '210mm') : (p.orientation === 'portrait' ? '210mm' : '148mm');
 
       const pages = [];
-      for (let i = 0; i < q.length; i += p.perPage) pages.push(q.slice(i, i + p.perPage));
+      for (let i = 0; i < q.length; i += perPage) pages.push(q.slice(i, i + perPage));
 
-      const printRoot = document.getElementById('printRoot');
-      printRoot.innerHTML = pages.map(pageItems => {
+      document.getElementById('printRoot').innerHTML = pages.map(pageItems => {
         let cells = '';
-        for (let s = 0; s < p.perPage; s++) {
-          const item = pageItems[s];
-          cells += item && item.imageData
-            ? `<div class="exact-print-cell"><img src="${item.imageData}" style="object-fit:${p.fit};" alt="" /></div>`
+        for (let s = 0; s < perPage; s++) {
+          const it = pageItems[s];
+          cells += it && it.imageData
+            ? `<div class="exact-print-cell"><img src="${it.imageData}" style="object-fit:${p.fit};" alt="" /></div>`
             : `<div class="exact-print-cell"></div>`;
         }
-        return `<div class="exact-print-page ${p.cutLine && p.perPage > 1 ? 'with-cutlines' : ''}" style="width:${wMm}; height:${hMm}; padding:${p.margin}; grid-template-columns:repeat(${cols},1fr); grid-template-rows:repeat(${rows},1fr); gap:0;">${cells}</div>`;
+        return `<div class="exact-print-page ${p.cutLine && perPage > 1 ? 'with-cutlines' : ''} ${p.lowInk ? 'low-ink' : ''}" style="width:${wMm}; height:${hMm}; padding:${p.margin}; grid-template-columns:repeat(${cols},minmax(0,1fr)); grid-template-rows:repeat(${rows},minmax(0,1fr)); gap:0;">${cells}</div>`;
       }).join('');
 
       window.print();
     }
 
-    async function exportAllPagesPng() {
-      const q = getCurrentQueue();
-      const readyCount = q.filter(x => x.imageData).length;
-      if (!readyCount) { showToast('PNG பதிவிறக்க AI படங்கள் இன்னும் தயாராக இல்லை.'); return; }
-
+    async function renderPageToCanvas(pageItems, pIdx) {
       const p = prefs[appState.subMode];
-      const { cols, rows } = getOptimalGrid(p.perPage, p.orientation);
+      const { cols, rows, perPage } = getEffectiveGrid();
 
-      // 200 DPI print resolution
-      let W = p.pageSize === 'A4' ? 1654 : 1169;
+      // Safe 200 DPI cap so iPhone Safari does not crash memory
+      let W = p.pageSize === 'A4' ? 1654 : 1165;
       let H = p.pageSize === 'A4' ? 2339 : 1654;
       if (p.orientation === 'landscape') { const t = W; W = H; H = t; }
 
-      const mmToPx = W / (p.pageSize === 'A4' ? (p.orientation === 'portrait' ? 210 : 297) : (p.orientation === 'portrait' ? 148 : 210));
-      const marginPx = (parseFloat(p.margin) || 0) * mmToPx;
+      const pageMmW = p.pageSize === 'A4' ? (p.orientation === 'portrait' ? 210 : 297) : (p.orientation === 'portrait' ? 148 : 210);
+      const marginPx = (parseFloat(p.margin) || 0) * (W / pageMmW);
       const cellW = (W - marginPx * 2) / cols;
       const cellH = (H - marginPx * 2) / rows;
 
-      const pages = [];
-      for (let i = 0; i < q.length; i += p.perPage) pages.push(q.slice(i, i + p.perPage));
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
 
-      for (let pIdx = 0; pIdx < pages.length; pIdx++) {
-        const canvas = document.createElement('canvas');
-        canvas.width = W; canvas.height = H;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, W, H);
-
-        const pageItems = pages[pIdx];
-        for (let s = 0; s < p.perPage; s++) {
-          const c = s % cols;
-          const r = Math.floor(s / cols);
-          const x = marginPx + c * cellW;
-          const y = marginPx + r * cellH;
-          const item = pageItems[s];
-
-          if (item && item.imageData) {
-            await new Promise(resolve => {
-              const img = new Image();
-              img.onload = () => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.rect(x, y, cellW, cellH);
-                ctx.clip();
-                if (p.fit === 'cover') {
-                  const scale = Math.max(cellW / img.width, cellH / img.height);
-                  const dw = img.width * scale, dh = img.height * scale;
-                  ctx.drawImage(img, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
-                } else {
-                  const scale = Math.min(cellW / img.width, cellH / img.height);
-                  const dw = img.width * scale, dh = img.height * scale;
-                  ctx.drawImage(img, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
-                }
-                ctx.restore();
-                resolve();
-              };
-              img.onerror = resolve;
-              img.src = item.imageData;
-            });
-          }
-
-          if (p.cutLine && p.perPage > 1) {
-            ctx.save();
-            ctx.setLineDash([4, 6]);
-            ctx.strokeStyle = '#94a3b8';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(x, y, cellW, cellH);
-            ctx.restore();
-          }
+      for (let s = 0; s < perPage; s++) {
+        const c = s % cols, r = Math.floor(s / cols);
+        const x = marginPx + c * cellW, y = marginPx + r * cellH;
+        const item = pageItems[s];
+        if (item && item.imageData) {
+          await new Promise(resolve => {
+            const img = new Image();
+            img.onload = () => {
+              ctx.save();
+              ctx.beginPath(); ctx.rect(x, y, cellW, cellH); ctx.clip();
+              const scale = p.fit === 'cover' ? Math.max(cellW / img.width, cellH / img.height) : Math.min(cellW / img.width, cellH / img.height);
+              const dw = img.width * scale, dh = img.height * scale;
+              ctx.drawImage(img, x + (cellW - dw) / 2, y + (cellH - dh) / 2, dw, dh);
+              ctx.restore();
+              resolve();
+            };
+            img.onerror = resolve;
+            img.src = item.imageData;
+          });
         }
+        if (p.cutLine && perPage > 1) {
+          ctx.save();
+          ctx.setLineDash(p.lowInk ? [3, 6] : [8, 6]);
+          ctx.strokeStyle = p.lowInk ? '#94a3b8' : '#666666';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x, y, cellW, cellH);
+          ctx.restore();
+        }
+      }
 
-        const a = document.createElement('a');
-        a.download = `ai_${p.pageSize}_${appState.subMode}_page${pIdx + 1}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-        if (pIdx < pages.length - 1) await delay(350);
+      const filename = `ai_${p.pageSize}_${appState.subMode}_page${pIdx + 1}.png`;
+      await new Promise(resolve => {
+        if (canvas.toBlob) {
+          canvas.toBlob(blob => {
+            if (!blob) return resolve();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.download = filename; a.href = url; a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            resolve();
+          }, 'image/png');
+        } else {
+          const a = document.createElement('a'); a.download = filename; a.href = canvas.toDataURL('image/png'); a.click();
+          resolve();
+        }
+      });
+    }
+
+    async function exportSinglePagePng(pIdx) {
+      const q = getCurrentQueue();
+      const { perPage } = getEffectiveGrid();
+      const slice = q.slice(pIdx * perPage, pIdx * perPage + perPage);
+      if (!slice.some(x => x.imageData)) { showToast('இந்தப் பக்கத்தில் படங்கள் இல்லை.'); return; }
+      await renderPageToCanvas(slice, pIdx);
+      showToast(`பக்கம் ${pIdx + 1} PNG பதிவிறக்கப்பட்டது ✓`);
+    }
+
+    async function exportAllPagesPng() {
+      const q = getCurrentQueue();
+      if (!q.some(x => x.imageData)) { showToast('PNG பதிவிறக்கப் படங்கள் இல்லை.'); return; }
+      const { perPage } = getEffectiveGrid();
+      const pages = [];
+      for (let i = 0; i < q.length; i += perPage) pages.push(q.slice(i, i + perPage));
+      for (let i = 0; i < pages.length; i++) {
+        await renderPageToCanvas(pages[i], i);
+        if (i < pages.length - 1) await delay(450);
       }
       showToast(`${pages.length} PNG பக்கம் பதிவிறக்கப்பட்டது ✓`);
     }
 
     /* =========================================================================
-       8. SECONDARY DRAWER & 4 EXISTING TAMIL AI BOT MODES
+       13. ERROR DIAGNOSTIC MODAL, CONFIRM MODAL & SETTINGS
        ========================================================================= */
+    function openItemError(idx) {
+      const item = getCurrentQueue()[idx];
+      if (!item) return;
+      openErrorModal(`கட்டம் #${idx + 1} — பிழை விவரம்`, {
+        code: item.errorCode,
+        short: item.errorShort,
+        detail: mapHttpErrorToTamil(item.errorCode, item.errorFull).detail,
+        raw: item.errorFull,
+        modelsTried: item.modelsTried || []
+      });
+    }
+
+    function openErrorModal(title, errObj) {
+      document.getElementById('errModalTitle').textContent = title;
+      const diag = `நிலை: ${errObj.code ? 'HTTP ' + errObj.code : 'இணைப்புப் பிழை'} (${errObj.short || 'பிழை'})\n\n${errObj.detail || ''}`;
+      document.getElementById('errDiagnosis').textContent = diag;
+      document.getElementById('errModelsTried').textContent = (errObj.modelsTried && errObj.modelsTried.length) ? errObj.modelsTried.join(' → ') : '-';
+      const rawStr = typeof errObj.raw === 'string' ? errObj.raw : JSON.stringify(errObj.raw || errObj, null, 2);
+      document.getElementById('errRawJson').textContent = rawStr || '(விவரம் இல்லை)';
+      lastErrorCopyText = `${title}\n${diag}\nModels: ${(errObj.modelsTried || []).join(', ')}\n\n${rawStr}`;
+      document.getElementById('errorModal').classList.add('open');
+    }
+
+    function closeErrorModal() { document.getElementById('errorModal').classList.remove('open'); }
+    function copyErrorDetails() { copyText(lastErrorCopyText); }
+
+    let confirmCb = null;
+    function openConfirm(msg, cb) {
+      confirmCb = cb;
+      document.getElementById('confirmText').textContent = msg;
+      document.getElementById('confirmOkBtn').onclick = () => { closeConfirm(); if (confirmCb) confirmCb(); };
+      document.getElementById('confirmModal').classList.add('open');
+    }
+    function closeConfirm() { document.getElementById('confirmModal').classList.remove('open'); }
+
+    function openSettings() {
+      document.getElementById('setApiKey').value = prefs.apiKey || '';
+      document.getElementById('setImgModelCustom').value = '';
+      document.getElementById('setTxtModelCustom').value = '';
+      document.getElementById('setDelayMs').value = prefs.queueDelayMs || 800;
+      document.getElementById('setDarkChk').checked = prefs.theme === 'dark';
+      document.getElementById('testStatusBox').className = 'test-status';
+      checkKeyWarning();
+      populateModelSelects();
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
+
+    function checkKeyWarning() {
+      const val = document.getElementById('setApiKey').value;
+      const warn = document.getElementById('keyWarnLabel');
+      if (!val.trim()) { warn.style.display = 'none'; return; }
+      const cleaned = cleanApiKey(val);
+      if (/\s/.test(val)) { warn.textContent = 'குறிப்பு: Key-இல் இடைவெளி உள்ளது — சேமிக்கும்போது தானாக நீக்கப்படும்.'; warn.style.display = 'block'; }
+      else if (!cleaned.startsWith('AIza')) { warn.textContent = 'எச்சரிக்கை: Gemini API Key பொதுவாக "AIza" எனத் தொடங்கும்.'; warn.style.display = 'block'; }
+      else { warn.style.display = 'none'; }
+    }
+
+    function toggleApiVisibility() {
+      const el = document.getElementById('setApiKey');
+      const btn = document.getElementById('toggleKeyBtn');
+      const isPwd = el.type === 'password';
+      el.type = isPwd ? 'text' : 'password';
+      btn.innerHTML = `<span>${isPwd ? 'மறை' : 'காட்டு'}</span>`;
+    }
+
+    function saveSettings() {
+      prefs.apiKey = cleanApiKey(document.getElementById('setApiKey').value);
+      const customImg = document.getElementById('setImgModelCustom').value.trim();
+      const customTxt = document.getElementById('setTxtModelCustom').value.trim();
+      prefs.imgModel = customImg || document.getElementById('setImgModel').value;
+      prefs.txtModel = customTxt || document.getElementById('setTxtModel').value;
+      prefs.queueDelayMs = Math.max(200, Math.min(5000, parseInt(document.getElementById('setDelayMs').value, 10) || 800));
+      savePrefs();
+      closeSettings();
+      showToast('அமைப்புகள் சேமிக்கப்பட்டன ✓');
+    }
+
+    function toggleTheme() {
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+      savePrefs();
+    }
+
+    /* =========================================================================
+       14. BACKUP / RESTORE JSON & SECONDARY 4 TAMIL AI BOT MODES
+       ========================================================================= */
+    function exportProjectBackup() {
+      const payload = {
+        prefs: { ...prefs, apiKey: '' }, // never leak API key in shared backup
+        itemQueue: appState.itemQueue,
+        poemQueue: appState.poemQueue,
+        chats: appState.chats
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a'); a.download = `ai_a4a5_backup_${Date.now()}.json`; a.href = URL.createObjectURL(blob); a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      showToast('Backup பதிவிறக்கப்பட்டது ✓');
+    }
+
+    function importProjectBackup(files) {
+      const file = files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.itemQueue)) appState.itemQueue = data.itemQueue;
+          if (Array.isArray(data.poemQueue)) appState.poemQueue = data.poemQueue;
+          if (data.chats) appState.chats = { ...appState.chats, ...data.chats };
+          await persistData();
+          renderQueue();
+          renderSheets();
+          renderAllChats();
+          showToast('Backup மீட்டெடுக்கப்பட்டது ✓');
+        } catch {
+          showToast('தவறான JSON கோப்பு.');
+        }
+      };
+      reader.readAsText(file);
+      document.getElementById('importBackupInput').value = '';
+    }
+
     function toggleBotDrawer(open) {
       document.getElementById('botDrawer').classList.toggle('open', open);
       document.getElementById('drawerBackdrop').classList.toggle('open', open);
@@ -2146,20 +2984,23 @@
         language: 'மொழி & மொழிபெயர்ப்பு',
         coding: 'கோடிங் உதவி'
       };
-      document.getElementById('topTitle').textContent = titles[view] || 'AI A4/A5 படத் தளம்';
+      document.getElementById('topTitle').textContent = titles[view] || titles.studio;
       document.getElementById('view-studio').style.display = view === 'studio' ? 'grid' : 'none';
       document.querySelectorAll('.bot-view').forEach(v => v.classList.remove('active'));
-      if (view !== 'studio') {
-        const target = document.getElementById('view-' + view);
-        if (target) target.classList.add('active');
-      }
+      if (view !== 'studio') { const t = document.getElementById('view-' + view); if (t) t.classList.add('active'); }
       document.querySelectorAll('.dnav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
       toggleBotDrawer(false);
     }
 
     function swapLangs() {
       const a = document.getElementById('lngFrom'), b = document.getElementById('lngTo');
-      const t = a.value; a.value = b.value; b.value = t;
+      const tmp = a.value; a.value = b.value; b.value = tmp;
+    }
+
+    function clearBotChat(mode) {
+      appState.chats[mode] = [];
+      persistData();
+      renderChat(mode);
     }
 
     async function submitBotForm(mode) {
@@ -2174,16 +3015,16 @@
         prompt = `${document.getElementById('codTask').value} (${document.getElementById('codLang').value}):\n${document.getElementById('codText').value}`;
       }
       if (!prompt.trim()) return;
-
       appState.chats[mode] = appState.chats[mode] || [];
       appState.chats[mode].push({ role: 'user', text: prompt });
       renderChat(mode);
 
       try {
-        const reply = await callGeminiText([{ text: prompt }], 'Respond clearly and concisely in Tamil or the requested language.');
+        const reply = await callGeminiTextWithFallback([{ text: prompt }], 'Respond clearly and concisely in Tamil or the requested language.');
         appState.chats[mode].push({ role: 'model', text: reply });
       } catch (err) {
-        appState.chats[mode].push({ role: 'model', text: 'பிழை: ' + (err?.message || 'பதில் கிடைக்கவில்லை') });
+        appState.chats[mode].push({ role: 'model', text: `பிழை: ${err.short || 'பதில் கிடைக்கவில்லை'}` });
+        openErrorModal('AI உரைப் பிழை', err);
       }
       await persistData();
       renderChat(mode);
@@ -2194,9 +3035,9 @@
     function renderChat(mode) {
       const box = document.getElementById('chat-' + mode);
       if (!box) return;
-      const list = appState.chats[mode] || [];
-      box.innerHTML = list.map((m, i) => {
+      box.innerHTML = (appState.chats[mode] || []).map((m, i) => {
         if (m.role === 'user') return `<div class="msg-user">${escapeHtml(m.text)}</div>`;
+        const hasHtml = mode === 'coding' && /```html/i.test(m.text);
         return `
           <div class="msg-ai">
             <div class="md">${simpleMd(m.text)}</div>
@@ -2204,11 +3045,19 @@
               <button type="button" class="btn-sec" style="min-height:32px;" onclick="copyText(appState.chats['${mode}'][${i}].text)"><span>நகலெடு</span></button>
               <button type="button" class="btn-sec" style="min-height:32px;" onclick="exportDoc(appState.chats['${mode}'][${i}].text)"><span>Word (.doc)</span></button>
               <button type="button" class="btn-sec" style="min-height:32px;" onclick="printDoc(appState.chats['${mode}'][${i}].text)"><span>A4 அச்சு</span></button>
+              ${hasHtml ? `<button type="button" class="btn-primary" style="min-height:32px;" onclick="previewCodeFromMsg('${mode}', ${i})"><span>நேரடி Preview</span></button>` : ''}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
+
+    function previewCodeFromMsg(mode, i) {
+      const txt = appState.chats[mode]?.[i]?.text || '';
+      const m = txt.match(/```html\n([\s\S]*?)```/i);
+      document.getElementById('canvasFrame').srcdoc = m ? m[1] : txt;
+      document.getElementById('canvasModal').classList.add('open');
+    }
+    function closeCanvasModal() { document.getElementById('canvasModal').classList.remove('open'); }
 
     function simpleMd(raw) {
       let s = escapeHtml(raw || '');
@@ -2237,39 +3086,12 @@
       window.print();
     }
 
-    /* =========================================================================
-       9. SETTINGS, THEME & UTILITIES
-       ========================================================================= */
-    function openSettings() {
-      document.getElementById('setApiKey').value = prefs.apiKey || '';
-      document.getElementById('setDarkChk').checked = prefs.theme === 'dark';
-      document.getElementById('settingsModal').classList.add('open');
-    }
-    function closeSettings() { document.getElementById('settingsModal').classList.remove('open'); }
-    function toggleApiVisibility() {
-      const el = document.getElementById('setApiKey');
-      el.type = el.type === 'password' ? 'text' : 'password';
-    }
-    function saveSettings() {
-      prefs.apiKey = document.getElementById('setApiKey').value.trim();
-      savePrefs();
-      closeSettings();
-      showToast('அமைப்புகள் சேமிக்கப்பட்டன ✓');
-    }
-    function toggleTheme() {
-      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', prefs.theme);
-      savePrefs();
-    }
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => t.classList.remove('show'), 2600);
+      window._tt = setTimeout(() => t.classList.remove('show'), 2800);
     }
 
     window.addEventListener('DOMContentLoaded', init);
